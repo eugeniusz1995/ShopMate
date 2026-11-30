@@ -28,3 +28,36 @@ jobs:
       - name: Remove isolated test container
         if: always()
         run: docker compose -f compose.test.yaml down -v
+
+  replace-previous-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract previous beta candidate to a disposable mount
+        run: |
+          mkdir -p "$RUNNER_TEMP/shopmate-old"
+          git archive 2bd6fde530c7da45e52a66a80dd11996aac95c79 custom_components/shopmate | tar -x -C "$RUNNER_TEMP/shopmate-old"
+          echo "SHOPMATE_SOURCE=$RUNNER_TEMP/shopmate-old/custom_components/shopmate" >> "$GITHUB_ENV"
+      - name: Install previous candidate and write data
+        run: |
+          docker compose -f compose.test.yaml up -d
+          node tests/clean-ha.mjs previous
+      - name: Replace integration source and retain HA test data
+        env:
+          SHOPMATE_SOURCE: ${{ github.workspace }}/custom_components/shopmate
+        run: |
+          docker compose -f compose.test.yaml stop
+          docker compose -f compose.test.yaml up -d --force-recreate
+          node tests/clean-ha.mjs replacement
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f compose.test.yaml logs --tail=100
+      - name: Remove isolated test container
+        if: always()
+        run: docker compose -f compose.test.yaml down -v

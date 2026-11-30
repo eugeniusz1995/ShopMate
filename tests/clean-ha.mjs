@@ -61,8 +61,9 @@ function listItems(entity) {
 }
 
 const phase = process.argv[2];
-assert.ok(phase === 'install' || phase === 'upgraded', 'Expected install or upgraded');
-if (phase === 'install') {
+assert.ok(['install', 'upgraded', 'previous', 'replacement'].includes(phase), 'Unexpected test phase');
+const firstBoot = phase === 'install' || phase === 'previous';
+if (firstBoot) {
   await waitFor('Onboarding', () => json('/api/onboarding'));
   const client_id = origin + '/';
   const {auth_code} = await json('/api/onboarding/users', {
@@ -87,10 +88,17 @@ const states = await waitFor('ShopMate shared list', async () => {
 });
 await request('/shopmate_panel/shopmate-app-card.js?v=0.1.0-beta.1');
 await request('/shopmate_panel/recipes-ui.js?v=3');
-if (phase === 'install') {
+if (firstBoot) {
   await json('/api/services/shopmate/add_to_list', {product_name:name, quantity:2});
+}
+if (phase === 'install' || phase === 'previous' || phase === 'replacement') {
   const row = (await listItems(states.entity_id)).find(item => item.summary.includes(name));
-  assert.ok(row?.uid, 'Service did not write to the dedicated list');
+  assert.ok(row?.uid, 'Test item missing from the dedicated list');
+  if (phase === 'previous') {
+    assert.equal(row.status, 'needs_action');
+    console.log('Previous integration revision persisted an active test item');
+    process.exit(0);
+  }
   await json('/api/services/todo/update_item', {entity_id:states.entity_id, item:row.uid, status:'completed'});
 }
 const found = (await listItems(states.entity_id)).find(item => item.summary.includes(name));

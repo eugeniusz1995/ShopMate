@@ -5,6 +5,6 @@ services:
       - "127.0.0.1:18123:8123"
     volumes:
       - clean-ha:/config
-      - ./custom_components/shopmate:/config/custom_components/shopmate:ro
+      - ${SHOPMATE_SOURCE:-./custom_components/shopmate}:/config/custom_components/shopmate:ro
 volumes:
   clean-ha:
