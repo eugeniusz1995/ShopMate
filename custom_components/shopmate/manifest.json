@@ -1,0 +1,20 @@
+{
+  "domain": "shopmate",
+  "name": "ShopMate",
+  "version": "0.1.0-beta.1",
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "todo"
+  ],
+  "after_dependencies": [
+    "shopping_list"
+  ],
+  "codeowners": [
+    "@nero-Ha"
+  ],
+  "requirements": [],
+  "config_flow": true,
+  "iot_class": "local_polling"
+}

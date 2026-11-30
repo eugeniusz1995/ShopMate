@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "products": [
+    {"id": "starter-rice", "name": "Rice", "aliases": ["ryż", "rice"], "category": "starter-pantry", "unit": "pack", "default_quantity": 1, "pack_options": [{"id":"500g","name":"500 g"},{"id":"1kg","name":"1 kg"}]},
+    {"id": "starter-apples", "name": "Apples", "aliases": ["jabłka", "apples"], "category": "starter-produce", "unit": "piece", "default_quantity": 1, "pack_options": []}
+  ],
+  "categories": [
+    {"id":"starter-pantry","name":"Pantry","icon":"mdi:package-variant"},
+    {"id":"starter-produce","name":"Produce","icon":"mdi:food-apple"}
+  ],
+  "shops": [],
+  "shop_modes": ["any"],
+  "purchase_priorities": [],
+  "history": [],
+  "settings": {}
+}

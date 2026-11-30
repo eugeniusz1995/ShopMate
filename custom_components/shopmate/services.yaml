@@ -1,0 +1,93 @@
+add_to_list:
+  name: Add to shopping list
+  description: Add a product to the shared Home Assistant shopping list and record the addition.
+  fields:
+    product_name:
+      name: Product
+      description: ShopMate product ID or product name.
+      required: true
+      selector:
+        text: {}
+    variant:
+      name: Variant
+      selector:
+        text: {}
+    quantity:
+      name: Quantity
+      default: 1
+      selector:
+        number:
+          mode: box
+          step: 1
+          min: 1
+          max: 100
+    shop:
+      name: Shop
+      selector:
+        text: {}
+    priority:
+      name: Priority
+      selector:
+        text: {}
+    unit:
+      name: Unit
+      selector:
+        text: {}
+record_added:
+  name: Record product addition
+  description: Record that a product was added.
+  fields:
+    product_name:
+      name: Product
+      description: ShopMate product ID or product name.
+      required: true
+      selector:
+        text: {}
+    variant:
+      name: Variant
+      selector:
+        text: {}
+    quantity:
+      name: Quantity
+      default: 1
+      selector:
+        number:
+          mode: box
+          step: 1
+    shop:
+      name: Shop
+      selector:
+        text: {}
+    priority:
+      name: Priority
+      selector:
+        text: {}
+record_purchase:
+  name: Record purchase
+  description: Record a purchased product in ShopMate history.
+  fields:
+    product_name:
+      name: Product
+      description: ShopMate product ID or product name.
+      required: true
+      selector:
+        text: {}
+    variant:
+      name: Variant
+      selector:
+        text: {}
+    quantity:
+      name: Quantity
+      default: 1
+      selector:
+        number:
+          mode: box
+          step: 1
+    shop:
+      name: Shop
+      selector:
+        text: {}
+    priority:
+      name: Priority
+      selector:
+        text: {}
