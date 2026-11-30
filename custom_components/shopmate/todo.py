@@ -54,7 +54,7 @@ class ShopMateSharedList(TodoListEntity):
 
     async def async_create_todo_item(self, item):
         async with self._lock:
-            item = replace(item, uid=uuid4().hex, status=item.status or TodoItemStatus.NEEDS_ACTION)
+            item = replace(item, uid=uuid4().hex, status=TodoItemStatus(item.status or TodoItemStatus.NEEDS_ACTION))
             await self._commit([*self.todo_items, item])
 
     async def async_update_todo_item(self, item):
@@ -63,7 +63,7 @@ class ShopMateSharedList(TodoListEntity):
             if stored is None:
                 raise HomeAssistantError("ShopMate list item not found")
             updated = replace(stored, summary=item.summary if item.summary is not None else stored.summary,
-                              status=item.status or stored.status)
+                              status=TodoItemStatus(item.status) if item.status is not None else stored.status)
             await self._commit([updated if old.uid == item.uid else old for old in self.todo_items])
 
     async def async_delete_todo_items(self, uids):

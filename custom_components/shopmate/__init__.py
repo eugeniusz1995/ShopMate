@@ -9,6 +9,7 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.todo import TodoItem
@@ -35,6 +36,7 @@ PANEL_URL = "/shopmate_panel"
 PANEL_PATH = "shopmate"
 PANEL_NAME = "shopmate-beta-panel"
 CARD_URL = f"{PANEL_URL}/shopmate-app-card.js?v={RELEASE_VERSION}"
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 def get_product_options(product):

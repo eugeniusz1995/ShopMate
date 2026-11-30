@@ -1,23 +1,26 @@
 {
   "domain": "shopmate",
   "name": "ShopMate",
-  "version": "0.1.0-beta.1",
+  "after_dependencies": [
+    "shopping_list"
+  ],
+  "categories": [
+    "productivity_information.shopping_groceries"
+  ],
+  "codeowners": [
+    "@eugeniusz1995"
+  ],
+  "config_flow": true,
   "dependencies": [
     "frontend",
     "http",
     "panel_custom",
     "todo"
   ],
-  "after_dependencies": [
-    "shopping_list"
-  ],
-  "codeowners": [
-    "@eugeniusz1995"
-  ],
-  "requirements": [],
-  "config_flow": true,
-  "iot_class": "local_polling",
   "documentation": "https://github.com/eugeniusz1995/ShopMate#readme",
+  "integration_type": "service",
+  "iot_class": "local_polling",
   "issue_tracker": "https://github.com/eugeniusz1995/ShopMate/issues",
-  "integration_type": "service"
+  "requirements": [],
+  "version": "0.1.0-beta.1"
 }
