@@ -10,3 +10,5 @@ ShopMate is a local Home Assistant integration for shared and per-store shopping
 - [Privacy and permissions](docs/PRIVACY.md)
 
 The Shopping List integration is optional. ShopMate creates its own shared to-do entity when the legacy list is absent at setup. A small neutral starter catalogue is created on a new installation. The in-app interface supports Polish and English.
+
+- [HACS tester instructions in Polish](docs/HACS_TESTER_PL.md)

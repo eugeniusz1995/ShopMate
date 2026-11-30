@@ -1,0 +1,30 @@
+name: Clean Home Assistant
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start isolated Home Assistant
+        run: docker compose -f compose.test.yaml up -d
+      - name: Install ShopMate and exercise the shared list
+        run: node tests/clean-ha.mjs install
+      - name: Install a synthetic older catalogue schema
+        run: |
+          docker compose -f compose.test.yaml stop
+          docker compose -f compose.test.yaml run --rm --no-deps --entrypoint python homeassistant -c 'import json; from pathlib import Path; p=Path("/config/shopmate/database/products.json"); d=json.loads(p.read_text()); d["version"]=1; d.pop("settings",None); p.write_text(json.dumps(d))'
+          docker compose -f compose.test.yaml up -d
+      - name: Verify persisted data and schema upgrade
+        run: node tests/clean-ha.mjs upgraded
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f compose.test.yaml logs --tail=100
+      - name: Remove isolated test container
+        if: always()
+        run: docker compose -f compose.test.yaml down -v
