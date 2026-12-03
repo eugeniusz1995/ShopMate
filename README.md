@@ -1,8 +1,8 @@
-# ShopMate — beta candidate
+# ShopMate
 
 ShopMate is a local Home Assistant integration for shared and per-store shopping lists, catalogues, pantry, recipes and a per-account loyalty wallet.
 
-**0.1.0-beta.1 is an unpublished candidate.** Target Home Assistant version 2026.11.3 or later. Clean-install and upgrade acceptance remain pending.
+The first beta targets Home Assistant 2026.11.3 or later. See [Releases](https://github.com/eugeniusz1995/ShopMate/releases) for available downloads and their test results.
 
 - [Installation, configuration and browser setup](docs/INSTALL.md)
 - [Testing, migration and troubleshooting](docs/TESTING.md)

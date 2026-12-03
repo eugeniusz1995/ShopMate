@@ -103,8 +103,18 @@ if (phase === 'install' || phase === 'previous' || phase === 'replacement') {
 }
 const found = (await listItems(states.entity_id)).find(item => item.summary.includes(name));
 assert.equal(found?.status, 'completed');
-await waitFor('Purchase history', async () => {
+try {
+  await waitFor('Purchase history', async () => {
+    const current = await json('/api/states/sensor.shopmate_products');
+    const purchase = current.attributes.history.find(row => row.type === 'purchased' && row.product.includes(name));
+    if (!purchase) return false;
+    assert.equal(purchase.product, name);
+    assert.equal(purchase.quantity, 2);
+    return true;
+  });
+} catch (error) {
   const current = await json('/api/states/sensor.shopmate_products');
-  return current.attributes.history.some(row => row.type === 'purchased' && row.product === name && row.quantity === 2);
-});
+  console.error('Synthetic test data:', JSON.stringify({item: found, history: current.attributes.history}));
+  throw error;
+}
 console.log('ShopMate clean HA phase passed: ' + phase);

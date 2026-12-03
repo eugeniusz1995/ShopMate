@@ -360,12 +360,13 @@ async def async_setup_entry(
             async with processing_lock:
                 parts = summary.split(" - ", 3)
                 record_data = {"product_name": summary, "quantity": 1}
-                if len(parts) == 4 and " x " in parts[1]:
+                if len(parts) >= 2 and " x " in parts[1]:
                     quantity_text, variant = parts[1].split(" x ", 1)
                     if quantity_text.isdecimal() and 0 < int(quantity_text) <= 100:
+                        shop, priority = (parts[2:] + ["", ""])[:2]
                         record_data = {
                             "product_name": parts[0], "quantity": int(quantity_text),
-                            "variant": variant, "shop": parts[2], "priority": parts[3],
+                            "variant": variant.strip(), "shop": shop.strip(), "priority": priority.strip(),
                         }
 
                 try:
