@@ -1,3 +1,8 @@
+# 0.1.0-beta.4
+
+- Add an optional package-size picker next to the quantity controls. It appears when you type a recognised product name or select a suggestion with known sizes. Choose the volume for milk or cola, the weight for chicken, or the number of eggs per carton.
+- Use sizes from the ShopMate catalogue when available. Show and let you edit the saved size on both the main shopping list and custom lists.
+
 # 0.1.0-beta.3
 
 - Show the name ShopMate by NeroHa in Home Assistant and Marketplace.
