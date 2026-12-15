@@ -17,8 +17,8 @@ The Shopping List integration is optional. ShopMate creates its own shared to-do
 
 ## Publishing a release
 
-Merge and test the feature changes first. Run `python prepare_release.py VERSION` to update the integration version and its frontend asset version together. Add a matching section to the [changelog](CHANGELOG.md), then commit the version and notes.
+Merge and test the changes first. Write short English bullet points under `# Unreleased` in the [changelog](CHANGELOG.md). Describe what users can now do and which issues were fixed. Run `python prepare_release.py VERSION` to update the integration and frontend versions and move those notes under the new version. Commit the version and notes together.
 
-In GitHub **Releases → Draft a new release**, choose that commit, create an identical tag, and use the title `ShopMate by NeroHa VERSION`. List the user-facing changes. Mark versions ending in `-beta.N` as pre-releases.
+In GitHub **Releases → Draft a new release**, choose that commit, create an identical tag, and use the title `ShopMate by NeroHa VERSION`. Copy the English notes for that version from the changelog into the release description. Mark versions ending in `-beta.N` as pre-releases.
 
 Marketplace surfaces published updates in Home Assistant for installations it manages. Beta users enable the **Pre-release** switch for ShopMate.
