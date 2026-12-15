@@ -1,3 +1,9 @@
+# 0.1.0-beta.3
+
+- Show the name ShopMate by NeroHa in Home Assistant and Marketplace.
+- Add a new icon and logo for light and dark themes, and display the logo in the repository description.
+- Add a release preparation command that keeps the integration and frontend versions in sync.
+
 # 0.1.0-beta.2
 
 - Add a visual card editor with size, views, language, shopping controls and appearance settings.
