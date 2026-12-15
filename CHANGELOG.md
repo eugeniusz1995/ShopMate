@@ -1,4 +1,12 @@
-# 0.1.0-beta.1 — unpublished candidate
+# 0.1.0-beta.2
+
+- Add a visual card editor with size, views, language, shopping controls and appearance settings.
+- Add two collapsible dashboard previews, optional product rotation and check-off, and a shortcut to the full list.
+- Group products automatically, offer suggestions and show known product names in Polish or English according to the card setting.
+- Add custom shopping lists, quantity controls before and after adding, and shared-list bulk clearing with an itemised confirmation.
+- Show shopping progress and allow undoing the last completion while the completion countdown is displayed.
+
+# 0.1.0-beta.1
 
 - Add autonomous setup, starter catalogue and a built-in fallback shared list.
 - Load the responsive 14.1 frontend and the deployed wallet3 QR functionality automatically.
