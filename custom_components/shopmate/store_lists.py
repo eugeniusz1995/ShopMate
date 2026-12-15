@@ -9,7 +9,7 @@ from homeassistant.helpers.storage import Store
 import voluptuous as vol
 
 _KEY = "shopmate_store_lists"
-_ACTIONS = ("store_add", "default", "item_add", "item_edit", "move", "remove", "restore", "bought")
+_ACTIONS = ("store_add", "list_add", "list_remove", "default", "item_add", "item_edit", "move", "remove", "restore", "bought")
 _LIMITS = {"store": 64, "item": 64, "name": 200, "product": 200,
            "variant": 200, "priority": 64, "category": 100, "quantity": 100}
 
@@ -40,12 +40,16 @@ def item_quantity(data, default=None):
 
 def apply_action(state, action, data):
     stores = state["stores"]
-    if action == "store_add":
+    if action in ("store_add", "list_add"):
         name = text(data, "name", True)
-        if any(store["name"].casefold() == name.casefold() for store in stores.values()):
-            raise ValueError("A store with this name already exists")
+        custom = action == "list_add"
+        if any(store.get("custom", False) == custom and store["name"].casefold() == name.casefold()
+               for store in stores.values()):
+            raise ValueError("A list with this name already exists")
         store_id = uuid4().hex
         stores[store_id] = {"name": name, "items": {}}
+        if custom:
+            stores[store_id]["custom"] = True
         return store_id
     store_id = text(data, "store", action != "default")
     if action == "default" and not store_id:
@@ -55,6 +59,19 @@ def apply_action(state, action, data):
         raise ValueError("Store does not exist")
     if action == "default":
         state["default"] = store_id
+        return store_id
+    if action == "list_remove":
+        if not stores[store_id].get("custom", False):
+            raise ValueError("Only custom shopping lists can be removed here")
+        name = stores.pop(store_id)["name"]
+        if state["default"] == store_id:
+            state["default"] = ""
+        if "removed" in state:
+            state["removed"] = {item_id: record for item_id, record in state["removed"].items()
+                                if record["store"] != store_id}
+        for purchase in state["purchases"].values():
+            if purchase["store"] == store_id:
+                purchase["store_name"] = name
         return store_id
     items = stores[store_id]["items"]
     if action == "item_add":

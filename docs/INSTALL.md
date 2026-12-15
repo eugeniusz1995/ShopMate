@@ -1,6 +1,8 @@
 # Installation and setup
 
-After a maintainer publishes the beta in a verified ShopMate repository, open HACS → Custom repositories, enter that repository's actual URL and choose Integration. Download 0.1.0-beta.1, enabling prereleases if needed. Restart HA and select Settings → Devices & services → Add integration → ShopMate. No private helpers, scripts or dashboards are needed. For unpublished testing only, copy custom_components/shopmate from this candidate into a separate HA instance and follow the restart and integration steps.
+Open HACS → Custom repositories, add `https://github.com/eugeniusz1995/ShopMate` as an Integration, then download ShopMate. Select a prerelease if needed. Restart Home Assistant and select Settings → Devices & services → Add integration → ShopMate. The integration works with a standard Home Assistant setup.
+
+For an existing HACS installation, use the ShopMate update in **Settings → System → Updates** or open ShopMate in HACS. Select the new release and restart Home Assistant after downloading. Leave prereleases enabled if you track the beta channel.
 
 Open ShopMate in the sidebar. Select language and theme in onboarding. To embed the card, edit your dashboard and select ShopMate App or use:
 

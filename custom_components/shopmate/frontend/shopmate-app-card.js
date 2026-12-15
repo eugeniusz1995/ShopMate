@@ -218,7 +218,7 @@ header{padding:18px clamp(14px,4cqw,36px);background:var(--surface);display:flex
 nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding:6px;background:var(--surface);border-bottom:1px solid var(--border);gap:2px}nav button{border:0;background:none;color:var(--muted);border-radius:12px;display:grid;justify-items:center;gap:5px;padding:8px 1px;font-size:clamp(.62rem,2.6cqw,.86rem);white-space:nowrap}nav button[aria-current=page]{background:var(--soft);color:var(--accent);font-weight:750}
 main{padding:clamp(12px,4cqw,36px);min-height:320px}.view{animation:show .22s ease-out}@keyframes show{from{opacity:.55;transform:translateY(4px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(1.6rem,6cqw,2.65rem);letter-spacing:-.055em}h2{font-size:1.2rem;letter-spacing:-.025em;margin-block:22px 10px}h3{font-size:1rem;overflow-wrap:anywhere}small,.muted{color:var(--muted)}
-.hero{padding:clamp(16px,5cqw,42px);border-radius:20px;background:linear-gradient(135deg,var(--soft),var(--surface));border:1px solid var(--border)}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.stats button{min-width:100px;text-align:start}.group{margin:14px 2px 5px;color:var(--muted)}@container (max-width:345px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:.72rem}} 
+.hero{padding:clamp(16px,5cqw,42px);border-radius:20px;background:linear-gradient(135deg,var(--soft),var(--surface));border:1px solid var(--border)}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.stats button{min-width:100px;text-align:start}.group{margin:14px 2px 5px;color:var(--muted)}@container (max-width:345px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:.72rem}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}.large .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}@container (min-width:365px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.large .grid{grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}}
 .tile,.row,.empty{background:var(--surface);border:1px solid var(--border);border-radius:16px;min-width:0}.tile{overflow:hidden;display:flex;flex-direction:column}.tile .body{padding:12px;display:grid;gap:6px;flex:1}.tile button{justify-self:start;align-self:end}.art{position:relative;display:grid;place-items:center;aspect-ratio:4 / 3;background:linear-gradient(145deg,var(--soft),var(--bg));color:var(--accent);overflow:hidden}.art ha-icon{--mdc-icon-size:43px}.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.large .art{aspect-ratio:1}.row{display:flex;align-items:center;gap:12px;padding:10px;margin-block:8px;flex-wrap:wrap}.row>.art{width:78px;height:68px;aspect-ratio:auto;border-radius:12px}.row>.art ha-icon{--mdc-icon-size:30px}.row .body{flex:1;min-width:110px}.actions,.filters{display:flex;gap:7px;flex-wrap:wrap}.filters{margin-block:14px}.filters input{flex:1 1 160px}.empty{padding:14px;color:var(--muted)}
 .btn,input,select{border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink);min-height:40px;max-width:100%}.btn:hover:not(:disabled){border-color:var(--accent)}.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:720}.notice{margin-block:10px;color:var(--muted)}.busy{min-height:1em}
@@ -352,38 +352,837 @@ dialog.wallet-editor{width:min(94%,620px)}.wallet-editor textarea{font:inherit;c
 
 `;
 
+const compactShoppingStyle = `<style>
+.app.sm-redesign{border-radius:19px;min-width:0}
+.app.sm-redesign>header{padding:12px 16px;min-width:0;border-bottom:1px solid var(--border);background:var(--surface)}
+.app.sm-redesign>header .sm-brand{font-size:1.16rem;letter-spacing:-.025em}
+.app.sm-redesign[data-page=shopping] .sm-header-search{display:none}
+.app.sm-redesign>nav{background:var(--surface);gap:6px}
+.app.sm-redesign>nav button{border-radius:10px;transition:background-color .16s,color .16s,transform .16s}
+.app.sm-redesign>nav button:active,.sm-compact button:active{transform:translateY(1px)}
+.app.sm-redesign>nav button.sm-more{display:inline-flex}
+.app.sm-redesign>nav button.mobile-search{display:none}
+.app.sm-redesign[data-page=shopping]>main{min-width:0;padding:clamp(8px,2.7cqw,23px)}
+.sm-compact{margin:auto;max-width:690px;container-type:inline-size}
+.sm-compact .sm-list-box{padding:clamp(9px,3cqw,23px);background:var(--surface);border:1px solid var(--border);border-radius:17px}
+.sm-compact .sm-list-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sm-compact h1{margin:0;font-size:clamp(1.3rem,5cqw,1.9rem);letter-spacing:-.035em}
+.sm-compact h1 small{display:inline-block;margin-inline-start:7px;color:var(--muted);font-size:.73em;font-weight:500}
+.sm-compact .sm-list-select{flex:0 1 auto;max-width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:10px;min-height:40px;padding:5px 9px}
+.sm-compact .sm-quick-add{display:flex;gap:7px;align-items:center;margin-top:12px}
+.sm-compact .sm-quick-add input{width:100%;min-width:0;flex:1;min-height:44px;padding:8px 11px;border:1px solid var(--border);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit}
+.app .sm-clear-review{max-block-size:min(42vh,19rem);overflow:auto;overscroll-behavior:contain;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.app .sm-clear-review h3{font-size:.92rem;margin:5px 0}
+.app .sm-clear-review ul{margin:0 0 8px;padding:0;list-style:none}
+.app .sm-clear-review li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;overflow-wrap:anywhere}
+.app .sm-clear-review li span:last-child{white-space:nowrap;color:var(--muted)}
+.app #sm-clear-main button[type=submit]{background:#9c263b;border-color:#9c263b;color:#fff}
+.app #sm-clear-main button[type=submit]:hover{background:#822033;border-color:#822033}
+.sm-compact .sm-main-clear{display:flex;justify-content:flex-end;margin-top:7px}
+.sm-compact .sm-main-clear button{min-height:34px;padding:4px 9px;color:var(--sm-down);border-color:color-mix(in srgb,var(--sm-down) 35%,var(--border));font-size:.8rem}
+.sm-compact .sm-main-clear button:hover{color:var(--sm-down);background:var(--sm-down-bg);border-color:var(--sm-down)}
+.sm-compact .sm-suggestions{display:grid;gap:2px;padding:4px;margin-top:4px;background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow)}
+.sm-compact .sm-suggestions[hidden]{display:none}
+.sm-compact .sm-suggestions button{display:flex;justify-content:space-between;align-items:center;text-align:start;gap:8px;min-height:36px;padding:4px 8px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.sm-compact .sm-suggestions button span{min-width:0;overflow-wrap:anywhere}
+.sm-compact .sm-suggestions button small{color:var(--muted);text-align:end}
+.sm-compact .sm-suggestions button:hover,.sm-compact .sm-suggestions button[aria-selected=true]{background:var(--soft);color:var(--accent)}
+.sm-compact .sm-add-controls{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:none}
+.sm-compact .sm-add-controls .sm-add-qty[hidden]{display:none}
+.sm-compact .sm-quick-add .btn{flex:none;min-height:44px}
+.sm-compact .btn{border-radius:10px;font:inherit;transition:transform .16s,background-color .16s,border-color .16s;min-height:36px}
+.sm-compact .btn:hover{border-color:var(--accent)}
+.sm-compact .sm-cat{--sm-category-hue:220;--sm-category-saturation:14%;--sm-category-lightness:24%;--sm-category-ink:hsl(var(--sm-category-hue) var(--sm-category-saturation) var(--sm-category-lightness));display:flex;align-items:center;gap:5px;inline-size:fit-content;max-inline-size:100%;padding:2px 7px;margin:11px 0 3px;border-radius:7px;color:var(--sm-category-ink);background:color-mix(in srgb,var(--sm-category-ink) 10%,var(--surface));font-size:.8rem;font-weight:740;line-height:1.35;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+.app.dark .sm-compact .sm-cat{--sm-category-lightness:80%}
+.sm-compact .sm-cat ha-icon{--mdc-icon-size:14px;flex:none}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=meat]{--sm-category-hue:350;--sm-category-saturation:65%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=dairy]{--sm-category-hue:243;--sm-category-saturation:58%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=vegetables]{--sm-category-hue:138;--sm-category-saturation:62%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=bakery]{--sm-category-hue:31;--sm-category-saturation:75%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=drinks]{--sm-category-hue:194;--sm-category-saturation:70%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=seasonings]{--sm-category-hue:18;--sm-category-saturation:72%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=pantry]{--sm-category-hue:53;--sm-category-saturation:75%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=snacks]{--sm-category-hue:310;--sm-category-saturation:57%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=frozen]{--sm-category-hue:213;--sm-category-saturation:73%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=household]{--sm-category-hue:167;--sm-category-saturation:64%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=personal]{--sm-category-hue:276;--sm-category-saturation:55%}
+.sm-compact .sm-product-row{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:3px 0;min-height:44px;border-bottom:1px solid var(--border)}
+.sm-compact .sm-product-row:last-child{border-bottom:0}
+.sm-compact .sm-product-toggle{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex:1;min-width:0;min-height:42px;background:transparent;border:1px solid transparent;color:inherit;text-align:start;padding:2px 0;cursor:pointer;font:inherit;border-radius:8px}
+.sm-compact .sm-product-toggle:hover{color:var(--accent)}
+.sm-compact .sm-tick{display:grid;place-items:center;flex:none;width:19px;height:19px;border:1px solid var(--muted);border-radius:5px;color:var(--accent)}
+.sm-compact .sm-tick ha-icon{--mdc-icon-size:15px}
+.sm-compact .sm-product-copy{display:grid;min-width:0;overflow-wrap:anywhere;font-weight:650}
+.sm-compact .sm-product-copy small{color:var(--muted);font-weight:400;line-height:1.25}
+.sm-compact .sm-thumb{width:32px;height:32px;flex:none;object-fit:contain;border-radius:6px;background:var(--bg)}
+.app[data-photo-size=larger] .sm-compact .sm-thumb{width:40px;height:40px}
+.sm-compact .sm-product-row[data-done=true] .sm-product-copy{text-decoration:line-through;color:var(--muted)}
+.sm-compact .sm-product-buttons{display:flex;align-items:center;gap:3px;flex:none}
+.sm-compact .sm-product-buttons .btn{padding:4px 7px;min-width:35px}
+.sm-compact .sm-count{font-variant-numeric:tabular-nums;background:var(--bg);font-weight:650}
+.sm-compact .sm-completed{margin-top:12px;padding-top:5px;border-top:1px solid var(--border)}
+.sm-compact .sm-completed summary{padding:8px 0;color:var(--muted);cursor:pointer}
+.sm-compact .sm-shopping-status:not(:empty){margin:8px 0 0;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sm-compact .sm-photo-sources{font-size:.7rem;color:var(--muted);margin-top:10px}
+.sm-compact .sm-photo-sources a{color:inherit}
+.app[data-density=compact] .sm-compact .sm-product-row{min-height:40px;padding-block:1px}
+@container(max-width:599px){.app.sm-redesign>nav[data-compact-nav]{grid-template-columns:repeat(4,minmax(0,1fr));padding:5px}.app.sm-redesign>nav[data-compact-nav] button[data-do]{display:inline-flex;justify-content:center}.app.sm-redesign>nav[data-compact-nav] .mobile-search{display:none}}
+@media(pointer:coarse){.sm-compact .sm-product-buttons .btn{min-width:42px;min-height:42px}}
+.sm-compact .sm-product-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:6px}
+.sm-compact .sm-product-toggle{justify-content:center;grid-column:1;width:38px;min-height:44px;padding:0;border-radius:8px}
+.sm-compact .sm-preview-thumb{grid-column:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:8px;background:var(--surface);overflow:hidden;cursor:zoom-in;transition:border-color .16s,transform .16s}
+.sm-compact .sm-preview-thumb:hover{border-color:var(--accent)}
+.sm-compact .sm-preview-thumb:has(img[hidden]){display:none}
+.sm-compact .sm-preview-thumb .sm-thumb{width:100%;height:100%;padding:2px;border-radius:0;background:#fff;object-fit:contain}
+.sm-compact .sm-product-copy{grid-column:3}
+.sm-compact .sm-product-buttons{grid-column:4}
+.sm-compact #store-filter{border-color:var(--sm-list-color,var(--border));background:color-mix(in srgb,var(--sm-list-color,var(--accent)) 15%,var(--bg));max-width:min(100%,230px);text-overflow:ellipsis}
+.sm-compact #store-filter option{color:var(--ink);background:var(--surface)}
+.sm-compact #store-filter:focus-visible{outline:2px solid var(--sm-list-color,var(--accent));outline-offset:2px}
+.sm-compact .sm-store-picker .sm-create-list[hidden],.sm-compact .sm-store-picker .sm-delete-list[hidden]{display:none}
+.sm-compact .sm-store-picker .sm-create-list,.sm-compact .sm-store-picker .sm-delete-list{min-height:34px;padding:4px 8px;font-size:.78rem;white-space:nowrap}
+.sm-compact .sm-store-picker .sm-delete-list{gap:4px;color:var(--sm-down);background:var(--sm-down-bg);border-color:color-mix(in srgb,var(--sm-down) 44%,var(--sm-down-bg))}
+.sm-compact .sm-store-picker .sm-delete-list:hover{border-color:var(--sm-down);background:color-mix(in srgb,var(--sm-down) 12%,var(--sm-down-bg))}
+.sm-compact .sm-store-picker .sm-delete-list ha-icon{--mdc-icon-size:15px}
+.sm-compact .sm-store-picker{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.sm-compact .sm-store-link{font-size:.84rem;color:var(--accent);min-height:40px}
+.sm-compact .sm-store-link[hidden]{display:none}
+.app .sm-product-preview{width:min(92%,445px);max-height:calc(100dvh - 24px);overflow:auto}
+.sm-product-preview p{color:var(--muted)}
+.sm-product-preview .sm-preview-media{display:grid;place-items:center;min-height:145px;margin:10px 0;border-radius:12px;background:#fff;overflow:hidden}
+.sm-product-preview .sm-preview-media img{display:block;width:100%;height:min(55vw,255px);object-fit:contain;padding:8px}
+.sm-product-preview .sm-preview-media img[hidden]{display:none}
+.sm-product-preview .sm-preview-media:has(img[hidden]){display:none}
+.sm-product-preview .sm-preview-details{display:grid;gap:4px;margin:10px 0;color:var(--ink)}
+.sm-product-preview .sm-preview-details small{color:var(--muted)}
+.sm-product-preview .sm-preview-details a{color:var(--accent)}
+@container(max-width:550px){.sm-compact .sm-preview-thumb{width:56px;height:56px}.sm-compact .sm-product-row{min-height:62px}.sm-compact .sm-product-toggle{width:36px}.sm-compact .sm-product-buttons .btn{padding-inline:5px}}
+
+.sm-compact .sm-quick-add select{flex:none;width:auto;max-width:42%;margin:0}
+.sm-compact .sm-qty-stepper{display:inline-grid;grid-template-columns:auto 30px;grid-template-rows:21px 21px;align-items:stretch;overflow:hidden;border-radius:9px;border:1px solid var(--border);background:var(--bg)}
+.sm-compact .sm-qty-stepper .sm-count{display:grid;place-items:center;grid-column:1;grid-row:1/3;min-width:30px;padding:0 5px}
+.sm-compact .sm-qty-stepper button{grid-column:2;min-width:0;min-height:0;display:grid;place-items:center;padding:0;background:var(--surface);color:var(--ink);border:0;border-inline-start:1px solid var(--border);border-radius:0}
+.sm-compact .sm-qty-stepper button:first-of-type{grid-row:1;border-bottom:1px solid var(--border)}
+.sm-compact .sm-qty-stepper button:last-of-type{grid-row:2}
+.sm-compact .sm-qty-stepper button:focus-visible{outline-offset:-2px}
+.sm-compact .sm-qty-stepper button:not(:disabled):hover{background:var(--soft);color:var(--accent)}
+.sm-compact .sm-qty-stepper button:disabled{opacity:.35;cursor:default}
+.sm-compact .sm-qty-stepper ha-icon{--mdc-icon-size:15px}
+@media(pointer:coarse){.sm-compact .sm-qty-stepper{grid-template-columns:auto 39px;grid-template-rows:26px 26px}}
+@container(max-width:440px){.sm-compact .sm-quick-add[data-shared=true]{display:grid;grid-template-columns:minmax(0,1fr) auto}.sm-compact .sm-quick-add[data-shared=true] input{grid-area:1/1}.sm-compact .sm-quick-add[data-shared=true] .sm-add-controls{grid-area:1/2}.sm-compact .sm-quick-add select{grid-area:2/1/2/3;justify-self:start;max-width:100%}}
+
+.sm-compact .sm-list-box{--sm-tone:color-mix(in srgb,var(--accent) 11%,var(--surface));--sm-up:#166c42;--sm-up-bg:#e3f5e9;--sm-down:#a0263b;--sm-down-bg:#fdebef;background:linear-gradient(155deg,var(--sm-tone),var(--surface) 42%);box-shadow:0 9px 27px #00000012}
+.app.dark .sm-compact .sm-list-box{--sm-up:#a0edb8;--sm-up-bg:#1e432e;--sm-down:#ffadbb;--sm-down-bg:#4a2531}
+.sm-compact h1 small{padding:3px 9px;line-height:1.35;color:var(--accent);background:var(--sm-tone);border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border));border-radius:99px;vertical-align:middle;font-weight:750}
+.sm-compact .sm-product-row{padding-inline:4px;transition:background .17s ease}
+.sm-compact .sm-product-row:hover{background:color-mix(in srgb,var(--accent) 6%,transparent);border-radius:7px}
+.sm-compact .sm-qty-stepper :is(button[data-do=compact-qty-up],button[data-do=compact-draft-qty-up]){color:var(--sm-up);background:var(--sm-up-bg)}
+.sm-compact .sm-qty-stepper :is(button[data-do=compact-qty-down],button[data-do=compact-draft-qty-down]){color:var(--sm-down);background:var(--sm-down-bg)}
+.sm-compact .sm-qty-stepper button:not(:disabled):hover{filter:brightness(1.07)}
+.sm-compact .sm-qty-stepper button:disabled{opacity:.48}
+.sm-compact .sm-trip-progress{margin-top:12px;padding:10px 11px 8px;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--border));border-radius:12px;background:var(--sm-tone)}
+.sm-compact .sm-trip-progress[hidden],.sm-compact .sm-trip-reset[hidden]{display:none}
+.sm-compact .sm-trip-top,.sm-compact .sm-trip-bottom{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;font-size:.82rem}
+.sm-compact .sm-trip-top strong,.sm-compact .sm-trip-percent{color:var(--accent);font-weight:750;font-variant-numeric:tabular-nums}
+.sm-compact .sm-trip-bottom{color:var(--muted);min-height:25px;margin-top:3px}
+.sm-compact .sm-trip-track{height:8px;margin-top:7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 16%,var(--surface));overflow:hidden}
+.sm-compact .sm-trip-fill{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#4ade80));transform:scaleX(0);transform-origin:left center;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.sm-compact .sm-trip-reset{min-height:25px;padding:2px 6px;font-size:inherit;background:none;color:var(--accent);white-space:normal}
+
+.sm-compact .sm-trip-progress[data-finished=true]{background:color-mix(in srgb,var(--sm-up) 13%,var(--surface));border-color:color-mix(in srgb,var(--sm-up) 48%,var(--border))}
+.sm-compact .sm-trip-progress[data-finished=true] .sm-trip-top strong,.sm-compact .sm-trip-progress[data-finished=true] .sm-trip-percent,.sm-compact .sm-trip-progress[data-finished=true] .sm-trip-undo{color:var(--sm-up)}
+.sm-compact .sm-trip-progress[data-finished=true] .sm-trip-fill{background:linear-gradient(90deg,#158343,#4ade80)}
+.sm-compact .sm-trip-countdown{font-variant-numeric:tabular-nums}
+.sm-compact .sm-trip-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.sm-compact .sm-trip-countdown[hidden],.sm-compact .sm-trip-undo[hidden],.sm-compact .sm-trip-left[hidden]{display:none}
+
+.sm-compact .sm-tick{position:relative;width:21px;height:21px;border:1px solid color-mix(in srgb,var(--muted) 78%,var(--border));border-radius:7px;background:var(--surface);transition:background .18s,border-color .18s,color .18s,transform .18s}
+.sm-compact .sm-product-toggle:not([aria-pressed=true]):hover .sm-tick{border-color:var(--sm-up);background:var(--sm-up-bg)}
+.sm-compact .sm-product-toggle:active .sm-tick{transform:scale(.89)}
+.sm-compact .sm-product-row[data-done=true]{margin-block:4px;border:1px solid color-mix(in srgb,var(--sm-up) 21%,var(--border));border-radius:10px;background:color-mix(in srgb,var(--sm-up) 8%,var(--surface))}
+.sm-compact .sm-product-row[data-done=true] .sm-tick{border-color:var(--sm-up);background:var(--sm-up-bg);color:var(--sm-up);box-shadow:0 0 0 2px color-mix(in srgb,var(--sm-up) 10%,transparent)}
+.sm-compact .sm-product-row[data-done=true] .sm-product-copy{text-decoration:none;color:var(--ink);font-weight:560}
+.sm-compact .sm-product-row[data-done=true] .sm-count{padding:3px 6px;border-radius:7px;color:var(--sm-up);background:var(--sm-up-bg);white-space:nowrap}
+.sm-compact .sm-completed>summary{color:var(--sm-up);font-weight:650}
+.sm-compact .sm-trip-countdown{padding:3px 8px;border-radius:7px;background:var(--sm-up-bg);color:var(--sm-up)}
+
+.app.sm-redesign>nav[hidden]{display:none}
+@container(max-width:979px){.app.sm-redesign>nav[data-compact-nav]{grid-template-columns:repeat(var(--sm-nav-cols,2),minmax(0,1fr))}}
+@container(min-width:980px){.app.sm-redesign[data-only-shopping=true]{grid-template-columns:minmax(0,1fr)}.app.sm-redesign[data-only-shopping=true]>main{grid-column:1}}
+
+.app.sm-redesign[data-card-size=standard]{max-inline-size:620px}
+.app.sm-redesign[data-card-size=small]{display:block;max-inline-size:420px;padding:0;border-radius:var(--ha-card-border-radius,15px)}
+.app.sm-redesign[data-card-size=small]>header{min-height:0;padding:7px 11px;gap:6px;flex-wrap:wrap}
+.app.sm-redesign[data-card-size=small]>header .sm-brand{font-size:1rem;overflow-wrap:anywhere}
+.app.sm-redesign[data-card-size=small]>header nav{display:flex;flex:0 1 auto;flex-wrap:wrap;gap:3px;padding:0;margin:0;border:0;background:transparent}
+.app.sm-redesign[data-card-size=small]>header nav[hidden]{display:none}
+.app.sm-redesign[data-card-size=small]>header nav button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 8px;gap:4px;border-radius:8px;font-size:.8rem;white-space:normal}
+.app.sm-redesign[data-card-size=small]>header nav button ha-icon{display:none}
+.app.sm-redesign[data-card-size=small][data-page=shopping]>header .actions{display:none}
+.app.sm-redesign[data-card-size=small]>main{padding:10px 11px;min-width:0}
+.app.sm-redesign[data-card-size=small] .sm-list-box{border:0;background:transparent;border-radius:0;padding:0}
+.app.sm-redesign[data-card-size=small] .sm-list-head h1{font-size:.98rem;letter-spacing:normal}
+.app.sm-redesign[data-card-size=small] .sm-quick-add{margin-top:7px;flex-wrap:wrap}
+.app.sm-redesign[data-card-size=small] .sm-quick-add input{flex-basis:100px;width:auto}
+.app.sm-redesign[data-card-size=small] .sm-list-select{min-height:34px;padding:3px 5px;font-size:.8rem}
+.app.sm-redesign[data-card-size=small] .sm-cat{margin-top:7px}
+.app.sm-redesign[data-card-size=small] .sm-rows-toggle{width:100%;margin-top:6px}
+
+.app.sm-redesign[data-shopping-folded=true]{display:block;padding-bottom:0}
+.app.sm-redesign[data-shopping-folded=true]>header{min-height:0;padding:7px 11px;gap:6px}
+.app.sm-redesign[data-shopping-folded=true]>header .sm-brand{font-size:1rem;overflow-wrap:anywhere}
+.app.sm-redesign[data-shopping-folded=true]>header nav,.app.sm-redesign[data-shopping-folded=true]>nav,.app.sm-redesign[data-shopping-folded=true]>header .actions,.app.sm-redesign[data-shopping-folded=true]>main .busy{display:none}
+.app.sm-redesign[data-shopping-folded=true]>main{min-height:0;padding:7px 10px 9px}
+.app.sm-redesign[data-shopping-folded=true]>main>.view{animation:none}
+.app.sm-redesign[data-fold-style] .sm-fold-preview[hidden],.app.sm-redesign[data-fold-style] .sm-full-shopping[hidden],.app.sm-redesign[data-fold-style] .sm-fold-header [hidden],.sm-fold-preview [hidden]{display:none}
+.sm-fold-header{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-inline-start:auto}
+.app.sm-redesign .sm-fold-header .btn,.app.sm-redesign .sm-fold-preview .btn{font-size:.76rem;min-height:32px;padding:3px 8px}
+.sm-fold-preview{--sm-fold-accent:var(--accent);position:relative;display:grid;gap:6px;min-inline-size:0}
+.app[data-fold-color=blue]{--sm-fold-custom:light-dark(#2353aa,#aec8ff)}
+.app[data-fold-color=purple]{--sm-fold-custom:light-dark(#674298,#d8baff)}
+.app[data-fold-color=green]{--sm-fold-custom:light-dark(#216345,#a6e4bc)}
+.app[data-fold-color=neutral]{--sm-fold-custom:var(--muted)}
+.app.dark[data-fold-color=blue]{--sm-fold-custom:#aec8ff}
+.app.dark[data-fold-color=purple]{--sm-fold-custom:#d8baff}
+.app.dark[data-fold-color=green]{--sm-fold-custom:#a6e4bc}
+.sm-fold-preview::before{content:'';position:absolute;inset:-8px 4% auto;block-size:1px;background:linear-gradient(90deg,transparent,var(--sm-fold-custom,var(--sm-fold-accent)),transparent);opacity:.5;pointer-events:none}
+.sm-fold-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 6px;min-inline-size:0}
+.sm-fold-list-name{flex:1 1 min(100%,80px);min-inline-size:0;overflow-wrap:anywhere;font-size:.76rem;font-weight:650;color:var(--muted)}
+.sm-fold-tools{display:flex;align-items:center;gap:3px;flex-wrap:wrap;max-inline-size:100%}
+.app.sm-redesign .sm-fold-open{color:var(--sm-fold-custom,var(--sm-fold-accent));background:color-mix(in srgb,var(--sm-fold-custom,var(--sm-fold-accent)) 11%,var(--surface))}
+.sm-fold-preview .sm-fold-pause{min-inline-size:33px;padding-inline:4px}
+.sm-fold-preview .sm-fold-pause ha-icon,.sm-fold-header .btn ha-icon,.sm-fold-open ha-icon{--mdc-icon-size:15px}
+.sm-fold-items{list-style:none;display:grid;gap:4px;padding:0;margin:0;min-inline-size:0}
+.sm-fold-item{--sm-category-hue:220;--sm-category-saturation:14%;--sm-fold-ink:var(--sm-fold-custom,hsl(var(--sm-category-hue) var(--sm-category-saturation) 24%));--sm-fold-fill:color-mix(in srgb,var(--sm-fold-ink) 10%,var(--surface));display:flex;align-items:center;gap:5px;min-inline-size:0;padding:3px 5px;border-radius:8px;color:var(--sm-fold-ink);background:var(--sm-fold-fill);font-size:.79rem;font-weight:650}
+.app.dark .sm-fold-item{--sm-fold-ink:var(--sm-fold-custom,hsl(var(--sm-category-hue) var(--sm-category-saturation) 82%))}
+.app[data-fold-style=rows] .sm-fold-item{border-inline-start:3px solid color-mix(in srgb,var(--sm-fold-ink) 62%,var(--surface));background:linear-gradient(90deg,var(--sm-fold-fill),color-mix(in srgb,var(--sm-fold-fill) 30%,var(--surface)))}
+.sm-fold-icon{display:grid;place-items:center;flex:none;--mdc-icon-size:15px;min-inline-size:18px}
+.app[data-fold-style=rows] .sm-fold-product{order:1}
+.app[data-fold-style=rows] .sm-fold-quantity{order:2}
+.app[data-fold-style=rows] .sm-fold-check{order:3}
+.sm-fold-quantity{font-size:.69rem;flex:none;white-space:nowrap}
+.sm-fold-product{min-inline-size:0;overflow-wrap:anywhere;flex:1}
+.sm-fold-check{height:30px;width:30px;flex:none;display:grid;place-items:center;border:0;border-radius:6px;color:inherit;background:transparent;cursor:pointer;padding:0}
+.sm-fold-check span{width:15px;height:15px;border:1px solid currentColor;border-radius:4px}
+.sm-fold-check:hover span,.sm-fold-check:focus-visible span{background:color-mix(in srgb,currentColor 20%,transparent)}
+.sm-fold-empty,.sm-fold-message{margin:0;padding:2px 0;color:var(--muted);font-size:.79rem}
+.app[data-fold-style=tiles] .sm-fold-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.app[data-fold-style=tiles] .sm-fold-items:has(.sm-fold-item:only-child){grid-template-columns:minmax(0,1fr)}
+.app[data-fold-style=tiles] .sm-fold-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:start;padding:5px 6px;border:1px solid color-mix(in srgb,var(--sm-fold-ink) 23%,var(--surface));border-radius:10px;background:radial-gradient(ellipse at top left,var(--sm-fold-fill),var(--surface))}
+.app[data-fold-style=tiles] .sm-fold-icon{grid-column:1;grid-row:1;width:25px;height:25px;border-radius:7px;background:color-mix(in srgb,var(--sm-fold-ink) 11%,var(--surface))}
+.app[data-fold-style=tiles] .sm-fold-quantity{grid-column:2;grid-row:1;text-align:end}
+.app[data-fold-style=tiles] .sm-fold-check{grid-column:3;grid-row:1}
+.app[data-fold-style=tiles] .sm-fold-product{grid-column:1/-1;grid-row:2}
+@media(pointer:coarse){.sm-fold-check{width:42px;height:42px}.app.sm-redesign .sm-fold-header .btn,.app.sm-redesign .sm-fold-preview .btn{min-height:38px}}
+</style>`;
+
+
+const SHOPPING_CATEGORIES={
+  "meat": [
+    "Mięso i ryby",
+    "Meat & fish"
+  ],
+  "dairy": [
+    "Nabiał i jajka",
+    "Dairy & eggs"
+  ],
+  "vegetables": [
+    "Owoce i warzywa",
+    "Fruit & vegetables"
+  ],
+  "bakery": [
+    "Pieczywo",
+    "Bakery"
+  ],
+  "drinks": [
+    "Napoje",
+    "Drinks"
+  ],
+  "seasonings": [
+    "Przyprawy i sosy",
+    "Seasonings & sauces"
+  ],
+  "pantry": [
+    "Produkty suche i konserwy",
+    "Pantry staples"
+  ],
+  "snacks": [
+    "Przekąski i słodycze",
+    "Snacks & sweets"
+  ],
+  "frozen": [
+    "Mrożonki",
+    "Frozen food"
+  ],
+  "household": [
+    "Dom i środki czystości",
+    "Household & cleaning"
+  ],
+  "personal": [
+    "Higiena osobista",
+    "Personal care"
+  ]
+};
+const SHOPPING_CATEGORY_ICONS={"meat":"mdi:food-steak","dairy":"mdi:egg-outline","vegetables":"mdi:carrot","bakery":"mdi:bread-slice-outline","drinks":"mdi:cup-water","seasonings":"mdi:shaker-outline","pantry":"mdi:food-variant","snacks":"mdi:cookie-outline","frozen":"mdi:snowflake","household":"mdi:spray-bottle","personal":"mdi:toothbrush","other":"mdi:shape-outline"};
+const SHOPPING_CATEGORY_ALIASES={"meat-fish":"meat","fish":"meat","meat-and-fish":"meat","mieso":"meat","mieso-i-ryby":"meat","dairy-eggs":"dairy","eggs":"dairy","nabial":"dairy","nabial-i-jajka":"dairy","fruit-vegetables":"vegetables","fruit":"vegetables","owoce-i-warzywa":"vegetables","warzywa":"vegetables","vegetables-fruit":"vegetables","warzywa-i-owoce":"vegetables","pieczywo":"bakery","beverages":"drinks","napoje":"drinks","spices":"seasonings","przyprawy":"seasonings","sauces":"seasonings","canned-packaged":"pantry","snacks-sweets":"snacks","frozen-food":"frozen","mrozonki":"frozen","personal-care":"personal","cleaning":"household"};
+const SHOPPING_CATEGORY_PHRASES=[
+  ["household",/\b(mycia (podlog|szyb|naczyn|toalet\w*)|cleaning cloths?)\b/],
+  ["personal",/\b(roll on deodorant|electric razor|make up remover|eye cream|body scrub)\b/],
+  ["snacks",/\b(chewing gum|fruit leather|chocolate covered \w+)\b/],
+  ["drinks",/\b(bubble tea|peppermint tea|herbata mrozona)\b/],
+  ["vegetables",/\b(sugar snap peas|fresh green beans|sweetcorn cobs?)\b/],
+  ["pantry",/\b(dried (chickpeas?|beans?|mushrooms?)|beans? in tomato sauce|self raising flour)\b/],
+  ["household",/\b(foli\w* aluminiow\w*|work\w* sniadaniow\w*|rekawic\w* gumow\w*)\b/],
+  ["snacks",/\b(prazon\w* orzech\w*|prazon\w* migdal\w*)\b/],
+  ["household",/\b(do (prania|naczyn|zmywark\w*|szyb|podlog|toalet\w*|czyszczenia)|na smieci|plyn do plukania tkanin|washing up liquid|washing powder|laundry|fabric (conditioner|softener)|dishwasher|bin (liner\w*|bag\w*)|rubbish (sack\w*|bag\w*)|(glass|floor|surface|toilet|oven) cleaner|surface wipes|rubber gloves|air freshener|dish sponge|scrubbing brush|cling film|(aluminium|aluminum) foil|papier do pieczenia|baking paper|freezer bags?|toilet (roll|paper)|kitchen roll|dish soap|microfib\w* cloth\w*)\b/],
+  ["personal",/\b(do (zebow|plukania ust|wlosow|goleni\w*|rak|ciala|twarzy|paznokci|kapieli)|zel pod prysznic|nic dentystyczna|wkladki higieniczne|krem przeciwsloneczn\w*|pomadk\w* ochronn\w*|wacik\w* kosmetyczn\w*|plyn micelarn\w*|patyczk\w* higieniczn\w*|body (wash|lotion|cream)|shower gel|dental floss|mouthwash|hair conditioner|sanitary pads?|panty liners?|hand cream|sun cream|shaving foam|cotton (pads?|buds?)|micellar water|lip balm|nail polish|facial cleanser)\b/],
+  ["drinks",/\b(mrozon\w* (herbat\w*|kaw\w*)|kakao do picia|kwas chlebow\w*|ginger ale|lemon cordial|blackcurrant squash|apple cider|hot chocolate drink)\b/],
+  ["frozen",/\b(z zamrazark\w*|sorbet\w*|ice loll\w*)\b/],
+  ["bakery",/\b(pain au chocolat|soda bread|milk rolls?|cheese scones?|flour tortillas?)\b/],
+  ["pantry",/\b((tinned|canned) \w+|\w+ w puszce|pestk\w* dyni|proszek do pieczenia|bread flour|split peas?|baking powder|bicarbonate of soda|olive oil|sunflower oil|golden syrup)\b/],
+  ["seasonings",/\b(lisc\w* laurow\w*|ziele angielsk\w*|galk\w* muszkatolow\w*|pasta curry|koperek suszon\w*|(onion|garlic|curry) powder|mixed herbs?|dried rosemary|chilli flakes?|garam masala|bay leaves?|salad dressing|tomato ketchup)\b/],
+  ["snacks",/\b(paluszki solon\w*|guma do zucia|prazon\w* kukurydz\w*|milk chocolate|salt and vinegar crisps|cheese crackers?|fruit gummies|trail mix|roasted (cashews?|almonds?)|snack pretzels?|rice crackers?)\b/],
+  ["dairy",/\b((duck|quail|goose) eggs?)\b/],
+  ["vegetables",/\b(runner beans?|rocket leaves?)\b/],
+  ["meat",/\b(sea bass|black pudding)\b/],
+  ["drinks",/^(sok\w*\b)|\b(juice|cola|fanta|sprite|pepsi)\b/],
+  ["frozen",/\b(ice cream|frozen|mrozon\w*|mrozony|mrozona|mrozone)\b/],
+  ["dairy",/\b(plant milk|oat milk|almond milk|soya milk|soy milk|chocolate milk|maslanka|mlek\w* (owsian|sojow|migdal|kokos)\w*)\b/],
+  ["drinks",/\b(coca cola|energy drink|iced tea|iced coffee|sparkling water|wod\w* smakow\w*)\b/],
+  ["pantry",/\b(coconut milk|butter beans|peanut butter|maslo orzechowe|mlek\w* kokos\w* w puszce|tinned (tuna|tomato\w*|beans?)|canned (tuna|tomato\w*|beans?)|tunczyk w puszce|pomidory w puszce)\b/],
+  ["seasonings",/\b(black pepper|white pepper|ground pepper|ground paprika|smoked paprika|papryk\w* (mielon|wedzon|slodk|ostr)\w*|sos do|olive oil spray|syrop do kawy)\b/],
+  ["vegetables",/\b((bell|red|green|yellow) peppers?|sweet potato\w*)\b/],
+  ["personal",/\b(past\w* do zebow|plyn do kapieli|body wash|shower gel)\b/],
+  ["household",/\b(plyn do (naczyn|prania)|proszek do prania|papier toaletowy|washing up liquid|washing powder|laundry (detergent|pods)|toilet (paper|roll)|kitchen roll|dish soap)\b/]
+];
+const SHOPPING_CATEGORY_WORDS=[
+  ["frozen",/^(?:mrozon\w*|mrozk\w*|frozen|lod(y|ow|ami)|ice-cream|sorbet\w*|mrozonk\w*|zamrozon\w*)$/],
+  ["drinks",/^(?:picie|soda|sok(i|u|iem|ow)?|napoj\w*|wod(a|e|y|zie)|lemoniad\w*|cola|fanta|sprite|pepsi|kawa|kawy|kaw(e|ie)|herbat(a|e|y|ach|ka|ki|ke)|piwo|piwa|wino|wina|kompot\w*|juice|water|coffee|tea|drink\w*|lemonade|beer|wine|cider|kombucha|nektar(y|u|em|ow)?|szampan\w*|oranzad\w*|prosecco|whisk(e)?y|gin|brandy|rum|vodka|wodka|matcha|espresso|cappuccino|latte|herbat(a|e|y|ach|ka|ki|ke))$/],
+  ["meat",/^(?:kurczak\w*|indyk\w*|mies(o|a|em|ne)|wolowin\w*|wieprzowin\w*|ryb(a|y|e|na|ny)|losos\w*|makrel\w*|tunczyk\w*|dorsz\w*|pstrag\w*|krewet\w*|szynk\w*|kielbas\w*|boczek|bekon|salami|schab\w*|stek\w*|chicken|turkey|beef|pork|lamb|duck|salmon|tuna|fish|cod|mackerel|trout|prawns?|shrimp|ham|bacon|sausages?|steaks?|mince|minced|wieprzow\w*|karp\w*|mintaj\w*|watrob\w*|ges(i|ia)?|kacz\w*|jagniec\w*|cielec\w*|parowk\w*|pasztet\w*|wedlin\w*|gammon|haddock|sardines?|anchov\w*|crab\w*|scallops?|mussels?|squid|veal|venison|goose|prosciutto|pepperoni|tilapia|oysters?|lobster|chorizo|mortadella|jeleni\w*)$/],
+  ["dairy",/^(?:mlek\w*|jaj\w*|ser(y|a|ek|ki|em|ow)?|masl(o|a|em)|jogurt\w*|kefir\w*|smietan\w*|twarog\w*|margaryn\w*|mozzarella|cheddar|feta|milk|eggs?|cheese|butter|cream|yoghur?t\w*|margarine|halloumi|oscyp\w*|bryndz\w*|zolt\w*|serwatk\w*|buttermilk|ricotta|mascarpone|parmesan|brie|camembert|quark|yogur\w*|gouda|gruyere|emmental)$/],
+  ["vegetables",/^(?:warzyw\w*|owoce|fruit|vegetables?|kapust\w*|sauerkraut|marchew\w*|marchewk\w*|marchwi|pomid\w*|ziemniak\w*|ogor\w*|papryk\w*|cebul\w*|czosn\w*|jabl\w*|banan\w*|grusz\w*|salat\w*|cytryn\w*|malin\w*|truskaw\w*|brokul\w*|kalafior\w*|groszek|szpinak\w*|winogron\w*|wisni\w*|pomarancz\w*|mandaryn\w*|awokado|cukini\w*|baklazan\w*|pieczark\w*|pietruszk\w*|rzodkiew\w*|burak\w*|cabbages?|carrots?|tomato(es)?|potato(es)?|onions?|garlic|apples?|bananas?|pears?|lettuce|cucumbers?|broccoli|cauliflower|peas|spinach|grapes?|raspberr(y|ies)|strawberr(y|ies)|blueberr(y|ies)|lemons?|oranges?|avocados?|courgettes?|aubergines?|mushrooms?|bruksel\w*|por(y|a|em|ow)?|koperk?\w*|seler\w*|batat\w*|borow\w*|czeresn\w*|sliw\w*|kiwi|brzoskw\w*|nektaryn\w*|arbuz\w*|ananas\w*|granat\w*|dyni\w*|asparagus|celeriac|turnips?|swede|parsnips?|fennel|watercress|plums?|nectarines?|blackberr\w*|redcurrants?|gooseberr\w*|watermelons?|mango\w*|peaches?|pineapples?|pumpkins?|leeks?|figs?|grapefruits?|grejpfrut\w*|rhubarb|rabarbar\w*|broccolini)$/],
+  ["bakery",/^(?:chleb\w*|bulk\w*|bagiet\w*|pieczyw\w*|bajgl\w*|kajzer\w*|tost\w*|croissants?|bread|rolls?|buns?|brioche|bagels?|baguettes?|loaf|drozdzow\w*|chalk\w*|rogal\w*|bajgi\w*|precl\w*|precel|pit(a|ta|y)|naan|focaccia|ciabatta|obwarzan\w*|tortill\w*|knackebrod|muffins?|flatbreads?|crumpets?|breadsticks?|lavash|scones?|pretzels?|bagels?|croissant\w*)$/],
+  ["seasonings",/^(?:przypraw\w*|vegeta|wegeta|pieprz\w*|sol|soli|kurkum\w*|cynamon\w*|oregano|bazyl\w*|tymian\w*|kumin|kminek|majeran\w*|wanili\w*|sos\w*|keczup\w*|ketchup|musztard\w*|majonez\w*|octu|ocet|spices?|seasonings?|cinnamon|turmeric|cumin|pepper|peppercorns?|salt|paprika|basil|thyme|sauces?|mustard|mayonnaise|vinegar|gozdzik\w*|kmin\w*|kolendr\w*|lubczy\w*|chrzan\w*|coriander|nutmeg|allspice|cardamom|cloves?|rosemary|tarragon|cayenne|oregano|sumac|zaatar|tajin|sriracha)$/],
+  ["snacks",/^(?:chips\w*|czekolad\w*|ciastk\w*|baton\w*|slodycz\w*|cukierk\w*|orzeszk\w*|zelk\w*|nutella|chocolate|crisps|cookies?|biscuits?|sweets?|popcorn|chrupk\w*|migdal\w*|pistac\w*|krakers?\w*|herbatnik\w*|biszkopt\w*|wafel\w*|wafelk\w*|lizak\w*|draz\w*|piernicz\w*|chalw\w*|shortbread|gumm\w*|marshmallow\w*|toffees?|truffles?|flapjacks?|cashews?|cookies?|nougat)$/],
+  ["pantry",/^(?:ryz\w*|makaron\w*|mak(a|i|e|ach|om)|kasz\w*|cukier|cukru|olej\w*|oliw\w*|konserw\w*|platk\w*|soczewic\w*|ciecierzyc\w*|fasol\w*|pasta|rice|flour|sugar|spaghetti|oats|cereal|lentils?|chickpeas?|beans?|skrobi\w*|musli|groch\w*|drozdz(e|y|ami)|cornflour|barley|bulgur|couscous|quinoa|oil|ghee|millet|muesli)$/],
+  ["personal",/^(?:mydl\w*|szampon\w*|dezodorant\w*|toothpaste|toothbrush\w*|shampoo|soap|deodorant|cosmetics?|tampon\w*|antyperspirant\w*|antiperspirants?|podpask\w*|razors?|kosmetyk\w*|mouthwash|tampons?|sunscreen)$/],
+  ["household",/^(?:papier\w*|detergent\w*|recznik\w*|chusteczk\w*|dishwasher|detergents?|tissues?|bleach|pods|odkamieniacz\w*|wybielacz\w*|scierk\w*|scierecz\w*|odswiezacz\w*|przepychacz\w*|descalers?|bleach|detergents?)$/]
+];
+const SHOPPING_SUGGESTIONS=[
+  {"pl":"Kurczak","en":"Chicken","category":"meat","aliases":{"pl":["kurak"]}},
+  {"pl":"Pierś z kurczaka","en":"Chicken breast","category":"meat"},
+  {"pl":"Uda z kurczaka","en":"Chicken thighs","category":"meat"},
+  {"pl":"Skrzydełka z kurczaka","en":"Chicken wings","category":"meat"},
+  {"pl":"Mięso mielone","en":"Minced meat","category":"meat"},
+  {"pl":"Wołowina","en":"Beef","category":"meat"},
+  {"pl":"Wieprzowina","en":"Pork","category":"meat"},
+  {"pl":"Indyk","en":"Turkey","category":"meat"},
+  {"pl":"Schab","en":"Pork loin","category":"meat"},
+  {"pl":"Żeberka wieprzowe","en":"Pork ribs","category":"meat"},
+  {"pl":"Łosoś","en":"Salmon","category":"meat"},
+  {"pl":"Dorsz","en":"Cod","category":"meat"},
+  {"pl":"Makrela","en":"Mackerel","category":"meat"},
+  {"pl":"Pstrąg","en":"Trout","category":"meat"},
+  {"pl":"Krewetki","en":"Prawns","category":"meat"},
+  {"pl":"Tuńczyk","en":"Tuna","category":"meat"},
+  {"pl":"Szynka","en":"Ham","category":"meat"},
+  {"pl":"Kiełbasa","en":"Sausages","category":"meat"},
+  {"pl":"Boczek","en":"Bacon","category":"meat"},
+  {"pl":"Kaczka","en":"Duck","category":"meat"},
+  {"pl":"Jagnięcina","en":"Lamb","category":"meat"},
+  {"pl":"Cielęcina","en":"Veal","category":"meat"},
+  {"pl":"Makrela wędzona","en":"Smoked mackerel","category":"meat"},
+  {"pl":"Małże","en":"Mussels","category":"meat"},
+  {"pl":"Karp","en":"Carp","category":"meat"},
+  {"pl":"Parówki","en":"Frankfurters","category":"meat"},
+  {"pl":"Jajka","en":"Eggs","category":"dairy","aliases":{"pl":["jaja","jajko"],"en":["egg"]}},
+  {"pl":"Jajka przepiórcze","en":"Quail eggs","category":"dairy"},
+  {"pl":"Mleko","en":"Milk","category":"dairy","aliases":{"pl":["mleka"]}},
+  {"pl":"Mleko owsiane","en":"Oat milk","category":"dairy"},
+  {"pl":"Mleko migdałowe","en":"Almond milk","category":"dairy"},
+  {"pl":"Mleko sojowe","en":"Soya milk","category":"dairy","aliases":{"en":["soy milk"]}},
+  {"pl":"Mleko bez laktozy","en":"Lactose-free milk","category":"dairy"},
+  {"pl":"Mleko pełne","en":"Whole milk","category":"dairy"},
+  {"pl":"Mleko odtłuszczone","en":"Skimmed milk","category":"dairy"},
+  {"pl":"Jogurt naturalny","en":"Plain yoghurt","category":"dairy","aliases":{"en":["plain yogurt","natural yogurt"]}},
+  {"pl":"Jogurt grecki","en":"Greek yoghurt","category":"dairy"},
+  {"pl":"Kefir","en":"Kefir","category":"dairy"},
+  {"pl":"Maślanka","en":"Buttermilk","category":"dairy"},
+  {"pl":"Masło","en":"Butter","category":"dairy"},
+  {"pl":"Masło solone","en":"Salted butter","category":"dairy"},
+  {"pl":"Śmietana","en":"Soured cream","category":"dairy"},
+  {"pl":"Śmietanka kremówka","en":"Double cream","category":"dairy"},
+  {"pl":"Twaróg","en":"Quark","category":"dairy"},
+  {"pl":"Serek wiejski","en":"Cottage cheese","category":"dairy"},
+  {"pl":"Margaryna","en":"Margarine","category":"dairy"},
+  {"pl":"Ser żółty","en":"Semi-hard cheese","category":"dairy"},
+  {"pl":"Ser pleśniowy","en":"Blue cheese","category":"dairy"},
+  {"pl":"Ser kozi","en":"Goat cheese","category":"dairy"},
+  {"pl":"Mozzarella","en":"Mozzarella","category":"dairy"},
+  {"pl":"Parmezan","en":"Parmesan","category":"dairy"},
+  {"pl":"Żółtka","en":"Egg yolks","category":"dairy"},
+  {"pl":"Kapusta kiszona","en":"Sauerkraut","category":"vegetables","aliases":{"pl":["kapusta kieszona","kapusta kisona"]}},
+  {"pl":"Kapusta włoska","en":"Savoy cabbage","category":"vegetables"},
+  {"pl":"Ogórki kiszone","en":"Pickled cucumbers","category":"vegetables"},
+  {"pl":"Ogórek","en":"Cucumber","category":"vegetables"},
+  {"pl":"Papryka","en":"Bell pepper","category":"vegetables"},
+  {"pl":"Marchew","en":"Carrots","category":"vegetables"},
+  {"pl":"Ziemniaki","en":"Potatoes","category":"vegetables"},
+  {"pl":"Bataty","en":"Sweet potatoes","category":"vegetables"},
+  {"pl":"Pomidor","en":"Tomato","category":"vegetables"},
+  {"pl":"Pomidor malinowy","en":"Pink tomato","category":"vegetables"},
+  {"pl":"Cebula","en":"Onion","category":"vegetables"},
+  {"pl":"Czosnek","en":"Garlic","category":"vegetables"},
+  {"pl":"Seler naciowy","en":"Celery","category":"vegetables"},
+  {"pl":"Szpinak","en":"Spinach","category":"vegetables"},
+  {"pl":"Brokuł","en":"Broccoli","category":"vegetables"},
+  {"pl":"Kalafior","en":"Cauliflower","category":"vegetables"},
+  {"pl":"Por","en":"Leek","category":"vegetables"},
+  {"pl":"Brukselka","en":"Brussels sprouts","category":"vegetables"},
+  {"pl":"Szparagi","en":"Asparagus","category":"vegetables"},
+  {"pl":"Rzodkiewki","en":"Radishes","category":"vegetables","aliases":{"pl":["rzedkiewki"]}},
+  {"pl":"Pieczarki","en":"Mushrooms","category":"vegetables"},
+  {"pl":"Cukinia","en":"Courgette","category":"vegetables","aliases":{"en":["zucchini"]}},
+  {"pl":"Bakłażan","en":"Aubergine","category":"vegetables","aliases":{"en":["eggplant"]}},
+  {"pl":"Buraki","en":"Beetroot","category":"vegetables"},
+  {"pl":"Dynia","en":"Pumpkin","category":"vegetables"},
+  {"pl":"Ogórki małosolne","en":"Lightly pickled cucumbers","category":"vegetables"},
+  {"pl":"Jabłka","en":"Apples","category":"vegetables"},
+  {"pl":"Gruszki","en":"Pears","category":"vegetables"},
+  {"pl":"Banany","en":"Bananas","category":"vegetables"},
+  {"pl":"Truskawki","en":"Strawberries","category":"vegetables"},
+  {"pl":"Maliny","en":"Raspberries","category":"vegetables"},
+  {"pl":"Borówki","en":"Blueberries","category":"vegetables"},
+  {"pl":"Śliwki","en":"Plums","category":"vegetables"},
+  {"pl":"Brzoskwinie","en":"Peaches","category":"vegetables"},
+  {"pl":"Pomarańcze","en":"Oranges","category":"vegetables"},
+  {"pl":"Cytryny","en":"Lemons","category":"vegetables"},
+  {"pl":"Winogrona","en":"Grapes","category":"vegetables"},
+  {"pl":"Ananas","en":"Pineapple","category":"vegetables"},
+  {"pl":"Arbuz","en":"Watermelon","category":"vegetables"},
+  {"pl":"Grejpfrut","en":"Grapefruit","category":"vegetables"},
+  {"pl":"Rabarbar","en":"Rhubarb","category":"vegetables"},
+  {"pl":"Awokado","en":"Avocado","category":"vegetables"},
+  {"pl":"Koperek","en":"Dill","category":"vegetables"},
+  {"pl":"Pietruszka","en":"Parsley","category":"vegetables"},
+  {"pl":"Seler","en":"Celeriac","category":"vegetables"},
+  {"pl":"Chleb","en":"Bread","category":"bakery"},
+  {"pl":"Chleb żytni","en":"Rye bread","category":"bakery"},
+  {"pl":"Chleb na zakwasie","en":"Sourdough bread","category":"bakery"},
+  {"pl":"Chleb tostowy","en":"Sliced bread","category":"bakery"},
+  {"pl":"Chleb pełnoziarnisty","en":"Wholemeal bread","category":"bakery"},
+  {"pl":"Bułki","en":"Bread rolls","category":"bakery"},
+  {"pl":"Kajzerka","en":"Kaiser roll","category":"bakery"},
+  {"pl":"Bagietka","en":"Baguette","category":"bakery"},
+  {"pl":"Bagietka czosnkowa","en":"Garlic baguette","category":"bakery"},
+  {"pl":"Bułka do burgera","en":"Burger bun","category":"bakery"},
+  {"pl":"Bajgiel","en":"Bagel","category":"bakery"},
+  {"pl":"Chałka","en":"Challah bread","category":"bakery"},
+  {"pl":"Rogal maślany","en":"Butter croissant","category":"bakery"},
+  {"pl":"Drożdżówka","en":"Sweet yeast bun","category":"bakery"},
+  {"pl":"Pita","en":"Pitta bread","category":"bakery"},
+  {"pl":"Naan","en":"Naan bread","category":"bakery"},
+  {"pl":"Tortilla pszenna","en":"Flour tortillas","category":"bakery"},
+  {"pl":"Pieczywo chrupkie","en":"Crispbread","category":"bakery"},
+  {"pl":"Paluchy chlebowe","en":"Breadsticks","category":"bakery"},
+  {"pl":"Coca-Cola","en":"Coca-Cola","category":"drinks","aliases":{"en":["coke"]}},
+  {"pl":"Coca-Cola Zero","en":"Coca-Cola Zero","category":"drinks"},
+  {"pl":"Fanta","en":"Fanta","category":"drinks"},
+  {"pl":"Sprite","en":"Sprite","category":"drinks"},
+  {"pl":"Pepsi","en":"Pepsi","category":"drinks"},
+  {"pl":"Pepsi Max","en":"Pepsi Max","category":"drinks"},
+  {"pl":"Woda gazowana","en":"Sparkling water","category":"drinks"},
+  {"pl":"Woda niegazowana","en":"Still water","category":"drinks"},
+  {"pl":"Woda kokosowa","en":"Coconut water","category":"drinks"},
+  {"pl":"Sok pomarańczowy","en":"Orange juice","category":"drinks","aliases":{"pl":["sok z pomaranczy"]}},
+  {"pl":"Sok jabłkowy","en":"Apple juice","category":"drinks"},
+  {"pl":"Sok pomidorowy","en":"Tomato juice","category":"drinks"},
+  {"pl":"Sok żurawinowy","en":"Cranberry juice","category":"drinks"},
+  {"pl":"Napój energetyczny","en":"Energy drink","category":"drinks"},
+  {"pl":"Lemoniada","en":"Lemonade","category":"drinks"},
+  {"pl":"Herbata","en":"Tea","category":"drinks"},
+  {"pl":"Herbata zielona","en":"Green tea","category":"drinks"},
+  {"pl":"Herbata miętowa","en":"Peppermint tea","category":"drinks"},
+  {"pl":"Mrożona herbata","en":"Iced tea","category":"drinks"},
+  {"pl":"Mrożona kawa","en":"Iced coffee","category":"drinks"},
+  {"pl":"Kawa","en":"Coffee","category":"drinks"},
+  {"pl":"Kawa bezkofeinowa","en":"Decaf coffee","category":"drinks"},
+  {"pl":"Kawa rozpuszczalna","en":"Instant coffee","category":"drinks"},
+  {"pl":"Oranżada","en":"Orange soda","category":"drinks"},
+  {"pl":"Tonik","en":"Tonic water","category":"drinks"},
+  {"pl":"Piwo bezalkoholowe","en":"Alcohol-free beer","category":"drinks"},
+  {"pl":"Wino czerwone","en":"Red wine","category":"drinks"},
+  {"pl":"Prosecco","en":"Prosecco","category":"drinks"},
+  {"pl":"Vegeta","en":"Vegeta","category":"seasonings","aliases":{"pl":["wegeta"]}},
+  {"pl":"Papryka mielona","en":"Ground paprika","category":"seasonings"},
+  {"pl":"Papryka wędzona","en":"Smoked paprika","category":"seasonings"},
+  {"pl":"Pieprz czarny","en":"Black pepper","category":"seasonings"},
+  {"pl":"Pieprz biały","en":"White pepper","category":"seasonings"},
+  {"pl":"Sól","en":"Salt","category":"seasonings"},
+  {"pl":"Sól morska","en":"Sea salt","category":"seasonings"},
+  {"pl":"Kurkuma","en":"Turmeric","category":"seasonings"},
+  {"pl":"Cynamon","en":"Cinnamon","category":"seasonings"},
+  {"pl":"Oregano","en":"Oregano","category":"seasonings"},
+  {"pl":"Bazylia","en":"Basil","category":"seasonings"},
+  {"pl":"Tymianek","en":"Thyme","category":"seasonings"},
+  {"pl":"Rozmaryn","en":"Rosemary","category":"seasonings"},
+  {"pl":"Ziele angielskie","en":"Allspice","category":"seasonings"},
+  {"pl":"Gałka muszkatołowa","en":"Nutmeg","category":"seasonings"},
+  {"pl":"Liść laurowy","en":"Bay leaves","category":"seasonings"},
+  {"pl":"Czosnek granulowany","en":"Garlic powder","category":"seasonings"},
+  {"pl":"Sos sojowy","en":"Soy sauce","category":"seasonings"},
+  {"pl":"Sos pomidorowy","en":"Tomato sauce","category":"seasonings"},
+  {"pl":"Musztarda","en":"Mustard","category":"seasonings"},
+  {"pl":"Majonez","en":"Mayonnaise","category":"seasonings"},
+  {"pl":"Ketchup","en":"Ketchup","category":"seasonings"},
+  {"pl":"Ocet jabłkowy","en":"Cider vinegar","category":"seasonings"},
+  {"pl":"Ocet balsamiczny","en":"Balsamic vinegar","category":"seasonings"},
+  {"pl":"Pasta curry","en":"Curry paste","category":"seasonings"},
+  {"pl":"Kolendra mielona","en":"Ground coriander","category":"seasonings"},
+  {"pl":"Chrzan","en":"Horseradish","category":"seasonings"},
+  {"pl":"Kmin rzymski","en":"Cumin","category":"seasonings"},
+  {"pl":"Ryż","en":"Rice","category":"pantry"},
+  {"pl":"Ryż basmati","en":"Basmati rice","category":"pantry"},
+  {"pl":"Ryż brązowy","en":"Brown rice","category":"pantry"},
+  {"pl":"Makaron","en":"Pasta","category":"pantry"},
+  {"pl":"Mąka","en":"Flour","category":"pantry"},
+  {"pl":"Mąka żytnia","en":"Rye flour","category":"pantry"},
+  {"pl":"Mąka pszenna","en":"Wheat flour","category":"pantry"},
+  {"pl":"Skrobia kukurydziana","en":"Cornflour","category":"pantry"},
+  {"pl":"Płatki owsiane","en":"Oats","category":"pantry"},
+  {"pl":"Kasza jaglana","en":"Millet","category":"pantry"},
+  {"pl":"Kasza gryczana","en":"Buckwheat","category":"pantry"},
+  {"pl":"Kasza jęczmienna","en":"Pearl barley","category":"pantry"},
+  {"pl":"Kuskus","en":"Couscous","category":"pantry"},
+  {"pl":"Soczewica czerwona","en":"Red lentils","category":"pantry"},
+  {"pl":"Ciecierzyca","en":"Chickpeas","category":"pantry"},
+  {"pl":"Fasola biała","en":"White beans","category":"pantry"},
+  {"pl":"Fasola w puszce","en":"Canned beans","category":"pantry"},
+  {"pl":"Pomidory w puszce","en":"Tinned tomatoes","category":"pantry"},
+  {"pl":"Tuńczyk w puszce","en":"Canned tuna","category":"pantry"},
+  {"pl":"Cukier","en":"Sugar","category":"pantry","aliases":{"pl":["cukru"]}},
+  {"pl":"Cukier puder","en":"Icing sugar","category":"pantry"},
+  {"pl":"Olej słonecznikowy","en":"Sunflower oil","category":"pantry"},
+  {"pl":"Oliwa z oliwek","en":"Olive oil","category":"pantry"},
+  {"pl":"Masło orzechowe","en":"Peanut butter","category":"pantry"},
+  {"pl":"Proszek do pieczenia","en":"Baking powder","category":"pantry"},
+  {"pl":"Soda oczyszczona","en":"Bicarbonate of soda","category":"pantry"},
+  {"pl":"Kukurydza w puszce","en":"Tinned sweetcorn","category":"pantry"},
+  {"pl":"Drożdże instant","en":"Instant yeast","category":"pantry"},
+  {"pl":"Czekolada","en":"Chocolate","category":"snacks"},
+  {"pl":"Czekolada gorzka","en":"Dark chocolate","category":"snacks"},
+  {"pl":"Czekolada mleczna","en":"Milk chocolate","category":"snacks"},
+  {"pl":"Chipsy","en":"Crisps","category":"snacks","aliases":{"en":["potato chips"]}},
+  {"pl":"Chipsy solone","en":"Ready salted crisps","category":"snacks"},
+  {"pl":"Krakersy","en":"Crackers","category":"snacks"},
+  {"pl":"Paluszki solone","en":"Salted pretzel sticks","category":"snacks"},
+  {"pl":"Ciastka","en":"Cookies","category":"snacks"},
+  {"pl":"Ciastka owsiane","en":"Oat cookies","category":"snacks"},
+  {"pl":"Herbatniki","en":"Biscuits","category":"snacks"},
+  {"pl":"Wafelki","en":"Wafers","category":"snacks"},
+  {"pl":"Żelki","en":"Gummies","category":"snacks"},
+  {"pl":"Cukierki miętowe","en":"Mint sweets","category":"snacks"},
+  {"pl":"Guma do żucia","en":"Chewing gum","category":"snacks"},
+  {"pl":"Popcorn","en":"Popcorn","category":"snacks"},
+  {"pl":"Orzeszki solone","en":"Salted peanuts","category":"snacks"},
+  {"pl":"Migdały prażone","en":"Roasted almonds","category":"snacks"},
+  {"pl":"Pistacje","en":"Pistachios","category":"snacks"},
+  {"pl":"Pianki","en":"Marshmallows","category":"snacks"},
+  {"pl":"Chałwa","en":"Halva","category":"snacks"},
+  {"pl":"Baton proteinowy","en":"Protein bar","category":"snacks"},
+  {"pl":"Mrożony groszek","en":"Frozen peas","category":"frozen"},
+  {"pl":"Mrożona fasolka","en":"Frozen green beans","category":"frozen"},
+  {"pl":"Mrożone maliny","en":"Frozen raspberries","category":"frozen"},
+  {"pl":"Mrożone borówki","en":"Frozen blueberries","category":"frozen"},
+  {"pl":"Mrożone mango","en":"Frozen mango","category":"frozen"},
+  {"pl":"Mrożony szpinak","en":"Frozen spinach","category":"frozen"},
+  {"pl":"Mrożony brokuł","en":"Frozen broccoli","category":"frozen"},
+  {"pl":"Mrożony kalafior","en":"Frozen cauliflower","category":"frozen"},
+  {"pl":"Mrożone frytki","en":"Frozen chips","category":"frozen"},
+  {"pl":"Mrożona pizza","en":"Frozen pizza","category":"frozen"},
+  {"pl":"Mrożone paluszki rybne","en":"Frozen fish fingers","category":"frozen"},
+  {"pl":"Mrożone krewetki","en":"Frozen prawns","category":"frozen"},
+  {"pl":"Mrożone pierogi","en":"Frozen pierogi","category":"frozen"},
+  {"pl":"Lody waniliowe","en":"Vanilla ice cream","category":"frozen"},
+  {"pl":"Lody czekoladowe","en":"Chocolate ice cream","category":"frozen"},
+  {"pl":"Lody truskawkowe","en":"Strawberry ice cream","category":"frozen"},
+  {"pl":"Sorbet cytrynowy","en":"Lemon sorbet","category":"frozen"},
+  {"pl":"Papier toaletowy","en":"Toilet roll","category":"household","aliases":{"en":["toilet paper"]}},
+  {"pl":"Ręczniki papierowe","en":"Kitchen roll","category":"household"},
+  {"pl":"Płyn do naczyń","en":"Washing-up liquid","category":"household","aliases":{"en":["dishwashing liquid","dish soap"]}},
+  {"pl":"Proszek do prania","en":"Washing powder","category":"household"},
+  {"pl":"Kapsułki do prania","en":"Laundry pods","category":"household"},
+  {"pl":"Płyn do płukania tkanin","en":"Fabric conditioner","category":"household"},
+  {"pl":"Tabletki do zmywarki","en":"Dishwasher tablets","category":"household"},
+  {"pl":"Worki na śmieci","en":"Bin liners","category":"household"},
+  {"pl":"Płyn do szyb","en":"Glass cleaner","category":"household"},
+  {"pl":"Płyn do podłóg","en":"Floor cleaner","category":"household"},
+  {"pl":"Środek do toalety","en":"Toilet cleaner","category":"household"},
+  {"pl":"Wybielacz","en":"Bleach","category":"household"},
+  {"pl":"Odkamieniacz","en":"Descaler","category":"household"},
+  {"pl":"Folia spożywcza","en":"Cling film","category":"household"},
+  {"pl":"Folia aluminiowa","en":"Aluminium foil","category":"household"},
+  {"pl":"Papier do pieczenia","en":"Baking paper","category":"household"},
+  {"pl":"Worki do zamrażarki","en":"Freezer bags","category":"household"},
+  {"pl":"Gąbki do naczyń","en":"Dish sponges","category":"household"},
+  {"pl":"Rękawice gumowe","en":"Rubber gloves","category":"household"},
+  {"pl":"Ściereczki z mikrofibry","en":"Microfibre cloths","category":"household"},
+  {"pl":"Odświeżacz powietrza","en":"Air freshener","category":"household"},
+  {"pl":"Pasta do zębów","en":"Toothpaste","category":"personal"},
+  {"pl":"Szczoteczka do zębów","en":"Toothbrush","category":"personal"},
+  {"pl":"Nić dentystyczna","en":"Dental floss","category":"personal"},
+  {"pl":"Płyn do płukania ust","en":"Mouthwash","category":"personal"},
+  {"pl":"Szampon","en":"Shampoo","category":"personal"},
+  {"pl":"Suchy szampon","en":"Dry shampoo","category":"personal"},
+  {"pl":"Odżywka do włosów","en":"Hair conditioner","category":"personal"},
+  {"pl":"Żel pod prysznic","en":"Shower gel","category":"personal"},
+  {"pl":"Mydło","en":"Soap","category":"personal"},
+  {"pl":"Dezodorant","en":"Deodorant","category":"personal"},
+  {"pl":"Antyperspirant","en":"Antiperspirant","category":"personal"},
+  {"pl":"Tampony","en":"Tampons","category":"personal"},
+  {"pl":"Podpaski","en":"Sanitary pads","category":"personal"},
+  {"pl":"Wkładki higieniczne","en":"Panty liners","category":"personal"},
+  {"pl":"Krem do rąk","en":"Hand cream","category":"personal"},
+  {"pl":"Krem przeciwsłoneczny","en":"Sun cream","category":"personal"},
+  {"pl":"Pianka do golenia","en":"Shaving foam","category":"personal"},
+  {"pl":"Maszynka do golenia","en":"Razor","category":"personal"},
+  {"pl":"Balsam do ciała","en":"Body lotion","category":"personal"},
+  {"pl":"Płyn micelarny","en":"Micellar water","category":"personal"},
+  {"pl":"Waciki","en":"Cotton pads","category":"personal"},
+  {"pl":"Patyczki higieniczne","en":"Cotton buds","category":"personal"},
+  {"pl":"Pomadka ochronna","en":"Lip balm","category":"personal"},
+  {"pl":"Lakier do paznokci","en":"Nail polish","category":"personal"},
+  {"pl":"Mielona wołowina","en":"Minced beef","category":"meat","aliases":{"en":["ground beef","beef mince"]}},
+  {"pl":"Cheddar","en":"Cheddar cheese","category":"dairy"},
+  {"pl":"Chleb na zakwasie","en":"Sourdough bread","category":"bakery","aliases":{"en":["sourdough loaf"]}}
+];
+const SHOPPING_PRODUCTS_BY_NAME=new Map(SHOPPING_SUGGESTIONS.flatMap(entry=>['pl','en'].flatMap(locale=>[entry[locale],...(entry.aliases?.[locale] || [])].map(name=>[words(name).join(' '),entry]))));
+
+function classifyShoppingProduct(value,catalogue='',saved='') {
+ const tokens=words(value);
+ const phrase=tokens.join(' ');
+ const specific=SHOPPING_PRODUCTS_BY_NAME.get(phrase)?.category || SHOPPING_CATEGORY_PHRASES.find(([,pattern])=>pattern.test(phrase))?.[0];
+ if(specific) return specific;
+ if(catalogue) return catalogue;
+ for(const token of tokens) {
+   const category=SHOPPING_CATEGORY_WORDS.find(([,pattern])=>pattern.test(token))?.[0];
+   if(category) return category;
+ }
+ return saved;
+}
+
+function shoppingMatchScore(query,value){const label=words(value).join(' ');if(label===query)return 0;if(label.startsWith(query))return 1;if(label.includes(' '+query))return 2;return Infinity;}
+
+function strictShoppingSuggestions(value,language,products){
+  const query=words(value).join(' ');
+  if(query.length<2) return [];
+  const matches=[];
+  const add=(name,aliases,category,product)=>{
+    if(!name) return;
+    const score=Math.min(shoppingMatchScore(query,name),...aliases.map(alias=>shoppingMatchScore(query,alias)+0.25));
+    if(Number.isFinite(score)) matches.push({name,category,product,score});
+  };
+  for(const entry of SHOPPING_SUGGESTIONS) {
+    add(entry[language],[entry.pl,entry.en,...(entry.aliases?.pl || []),...(entry.aliases?.en || [])],entry.category);
+  }
+  for(const product of products) {
+    const name=product.names?.[language];
+    if(!name || [name,product.name,...Object.values(product.names || {})].some(label=>SHOPPING_PRODUCTS_BY_NAME.has(words(label).join(' ')))) continue;
+    const aliases=[product.name,product.original_name,...Object.values(product.names || {}),...(Array.isArray(product.aliases)?product.aliases:[])];
+    add(name,aliases,undefined,product);
+  }
+  matches.sort((a,b)=>a.score-b.score);
+  const seen=new Set();
+  return matches.filter(({name})=>{
+    const key=words(name).join(' ');
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0,4);
+}
+
+function shoppingProductDisplayName(name,language,product,packaged){
+  const known=SHOPPING_PRODUCTS_BY_NAME.get(words(name).join(' '));
+  return known?.[language] || packaged?.names?.[language] || product?.names?.[language] || name;
+}
+
+function mainListClearSnapshot(items) {
+  return items.map(({uid,summary,status})=>({uid,summary,status}));
+}
+
+function matchMainListClearSnapshot(confirmed,items) {
+  if(!Array.isArray(items)||!confirmed.length||items.length!==confirmed.length) return null;
+  const current=new Map(items.map(item=>[item.uid,item]));
+  const ids=new Set();
+  for(const expected of confirmed) {
+    const item=current.get(expected.uid);
+    if(!expected.uid||ids.has(expected.uid)||!item||item.summary!==expected.summary||item.status!==expected.status) return null;
+    ids.add(expected.uid);
+  }
+  return [...ids];
+}
+
+const SM_TAB_LABELS={shopping:['Zakupy','Shopping'],wallet:['Karty','Cards'],inventory:['Spiżarnia','Pantry'],products:['Katalog','Catalogue'],recipes:['Przepisy','Recipes'],smart:['Historia','History'],stores:['Sklepy','Stores'],home:['Start','Home']};
+const SM_OPTIONAL_TABS=Object.keys(SM_TAB_LABELS).filter(page=>page!=='shopping');
+const SM_DEFAULT_TABS=['wallet','inventory'];
+const SM_FOLD_STYLES={standard:['Pełna karta','Full card'],rows:['Lista z podświetleniem','Highlighted list'],tiles:['Kafelki produktów','Product tiles']};
+const SM_FOLD_COLORS={category:['Kolory kategorii','Category colours'],green:['Zielony','Green'],blue:['Niebieski','Blue'],purple:['Fioletowy','Purple'],neutral:['Neutralny','Neutral']};
+const SM_FOLD_MOTIONS={smooth:['Płynna','Smooth'],spring:['Sprężysta','Spring'],none:['Wyłączona','Off']};
+const SM_FOLD_INTERVALS=['4','6','10','15','20'];
+const SM_FOLD_DEFAULTS={fold_style:'standard',fold_color:'category',fold_motion:'smooth',fold_products:'2',fold_interval:'6'};
+const SM_CARD_SIZES={small:{estimate:4,labels:['Mała','Small']},standard:{estimate:6,labels:['Standardowa','Standard']},large:{estimate:8,labels:['Duża','Large']}};
+const SM_DISPLAY_OPTIONS={show_progress:['Pasek postępu','Progress bar'],show_quantity:['Przyciski ilości','Quantity controls'],show_remove:['Przycisk usuwania','Remove button'],show_photos:['Zdjęcia produktów','Product photos'],show_stores:['Wybór sklepu','Store selection']};
+
+class ShopMateCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({mode:'open'});
+    this.shadowRoot.addEventListener('change',event=>this.changeOption(event.target));
+  }
+  setConfig(config) { this.config={...config}; this.render(); }
+  set hass(hass) {
+    const languageChanged=this.homeLanguage!==hass?.language;
+    this.homeLanguage=hass?.language;
+    if(languageChanged) this.render();
+  }
+  changeOption(target) {
+    const name=target.name;
+    if(!name||!this.config) return;
+    const config={...this.config};
+    if(name==='tabs') {
+      config.tabs=[...this.shadowRoot.querySelectorAll('input[name=tabs]:checked')].map(input=>input.value);
+    } else if(target.type==='checkbox') config[name]=target.checked;
+    else if(target.value.trim()) config[name]=target.value.trim();
+    else delete config[name];
+    this.config=config;
+    this.dispatchEvent(new CustomEvent('config-changed',{detail:{config},bubbles:true,composed:true}));
+    if(['language','fold_style','fold_rotate','tabs'].includes(name)) this.render();
+  }
+  render() {
+    if(!this.config) return;
+    const config=this.config;
+    const language=config.language==='auto'?this.homeLanguage:config.language || this.homeLanguage;
+    const pl=String(language || 'en').split('-')[0]==='pl';
+    const text=(polish,english)=>pl?polish:english;
+    const tabs=Array.isArray(config.tabs)?config.tabs:SM_DEFAULT_TABS;
+    const toggles=Object.entries(SM_DISPLAY_OPTIONS).map(([key,labels])=>'<label class="switch"><input type="checkbox" name="'+key+'"'+(config[key]!==false?' checked':'')+'> '+text(...labels)+'</label>').join('');
+    const tabFields=SM_OPTIONAL_TABS.map(key=>'<label class="switch"><input type="checkbox" name="tabs" value="'+key+'"'+(tabs.includes(key)?' checked':'')+'> '+text(...SM_TAB_LABELS[key])+'</label>').join('');
+    const select=(name,label,choices)=>'<label class="field">'+label+'<select name="'+name+'">'+choices.map(([value,caption])=>'<option value="'+value+'"'+((String(config[name]??SM_FOLD_DEFAULTS[name]??(name==='card_size'?'standard':'')))===value?' selected':'')+'>'+caption+'</option>').join('')+'</select></label>';
+    const pick=(name,label,choices)=>select(name,label,Object.entries(choices).map(([value,translation])=>[value,text(...translation)]));
+    const check=(name,label,defaultOn)=>'<label class="switch"><input type="checkbox" name="'+name+'"'+((config[name]??defaultOn)?' checked':'')+'> '+label+'</label>';
+    const folded=['rows','tiles'].includes(config.fold_style);
+    const foldSettings=pick('fold_style',text('Układ karty','Card layout'),SM_FOLD_STYLES)+(folded?
+      select('fold_products',text('Produkty w podglądzie','Preview products'),[['1','1'],['2','2']])+
+      pick('fold_color',text('Kolor podglądu','Preview colour'),SM_FOLD_COLORS)+
+      pick('fold_motion',text('Animacja podglądu','Preview animation'),SM_FOLD_MOTIONS)+
+      check('fold_quantity',text('Pokaż ilości w podglądzie','Show quantities in preview'),true)+
+      check('fold_check',text('Odhaczanie w podglądzie','Check off products in preview'),true)+
+      (tabs.includes('wallet')?check('fold_cards',text('Skrót Karty w podglądzie','Cards shortcut in preview'),true):'')+
+      check('fold_start_open',text('Otwieraj pełną listę na start','Start with full list open'),false)+
+      check('fold_rotate',text('Zmieniaj produkty automatycznie','Rotate products automatically'),false)+
+      (config.fold_rotate===true?select('fold_interval',text('Zmieniaj co','Rotate every'),SM_FOLD_INTERVALS.map(value=>[value,value+' s'])):''):'');
+    const profile=text('Z profilu','Use profile');
+    this.shadowRoot.innerHTML='<style>:host{display:block;color:var(--primary-text-color);font:inherit}.form{display:grid;gap:12px}fieldset{margin:0;padding:10px 12px 13px;min-inline-size:0;border:1px solid var(--divider-color);border-radius:10px}legend{padding:0 6px;font-weight:650}p{margin:0 0 6px;color:var(--secondary-text-color);font-size:.9em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:6px 10px}.switch{display:flex;gap:7px;align-items:center;min-height:34px}.switch input{accent-color:var(--primary-color);width:17px;height:17px}.field{display:grid;gap:4px}select,input[type=text]{box-sizing:border-box;min-height:40px;width:100%;padding:6px 8px;border:1px solid var(--divider-color);border-radius:7px;color:inherit;background:var(--card-background-color,var(--primary-background-color));font:inherit}</style>'+
+      '<div class="form"><label class="field">'+text('Tytuł karty','Card title')+'<input type="text" name="title" value="'+esc(config.title||'')+'" placeholder="ShopMate"></label>'+
+      '<fieldset><legend>'+text('Widoki karty','Card views')+'</legend><p>'+text('Zakupy są zawsze dostępne.','Shopping is always available.')+'</p><div class="grid">'+tabFields+'</div></fieldset>'+
+      '<fieldset><legend>'+text('Zwijany podgląd','Collapsible preview')+'</legend><div class="grid">'+foldSettings+'</div></fieldset>'+
+      '<fieldset><legend>'+text('Elementy listy zakupów','Shopping list controls')+'</legend><div class="grid">'+toggles+'</div></fieldset>'+
+      '<fieldset><legend>'+text('Wygląd i język','Appearance and language')+'</legend><div class="grid">'+
+      select('card_size',text('Rozmiar karty','Card size'),Object.entries(SM_CARD_SIZES).map(([value,{labels}])=>[value,text(...labels)]))+
+      select('language',text('Język','Language'),[['',profile],['auto',text('Z Home Assistant','Use Home Assistant language')],['pl','Polski'],['en','English']])+
+      select('theme',text('Motyw','Theme'),[['',profile],['auto',text('Systemowy','System')],['light',text('Jasny','Light')],['dark',text('Ciemny','Dark')]])+
+      select('density',text('Odstępy listy','List density'),[['',profile],['compact',text('Zwarte','Compact')],['comfortable',text('Wygodne','Comfortable')]])+
+      select('effect',text('Animacje','Animations'),[['',profile],['fade',text('Płynne pojawianie','Fade')],['slide',text('Przesunięcie','Slide')],['pulse',text('Puls','Pulse')],['none',text('Wyłączone','Off')]])+
+      '</div></fieldset></div>';
+  }
+}
+
 class ShopMateAppCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({mode:'open'});
-    this.page = 'home';
+    this.page = 'shopping';
     this.items = [];
     this.query = '';
     this.category = '';
-    this.settings = {language:'auto',theme:'auto',photos:true,size:'compact',categoryOrder:[],homeOrder:[],homeHidden:[]};
+    this.settings = {language:'auto',theme:'auto',photos:true,showRemove:true,size:'compact',categoryOrder:[],homeOrder:[],homeHidden:[]};
     try { Object.assign(this.settings, JSON.parse(localStorage.getItem('shopmate-app-card') || '{}')); } catch {}
-    this.shadowRoot.innerHTML = style + responsiveStyle + '<div class="app"><header></header><nav></nav><main></main><dialog></dialog></div>';
+    this.shadowRoot.innerHTML = style + responsiveStyle + compactShoppingStyle + '<div class="app sm-redesign"><header></header><nav></nav><main></main><dialog></dialog></div>';
     this.root = this.shadowRoot.querySelector('.app');
     this.main = this.root.querySelector('main');
+    this.navigation=this.root.querySelector('nav');
+    this.expandedShoppingLists=new Set();
+    this.foldItems=[];
+    this.foldPage=0;
     this.dialog = this.root.querySelector('dialog');
-    this.dialog.addEventListener('close',()=>{ if(this.eanCamera && this.dialog.contains(this.eanCamera.video))this.stopEANCamera(); this.dialog.classList.remove('wallet-checkout','wallet-editor'); });
+    this.dialog.addEventListener('close',()=>{ if(this.eanCamera && this.dialog.contains(this.eanCamera.video))this.stopEANCamera(); this.dialog.classList.remove('wallet-checkout','wallet-editor','sm-product-preview'); });
     this.root.addEventListener('click', event => this.clickAction(event));
     this.root.addEventListener('input', event => {
       if (event.target.id === 'search') { this.query = event.target.value; this.renderCatalogue(); }
+      if(event.target.id==='sm-product-input') {
+        delete event.target.form.dataset.selectedProduct;
+        this.paintCompactDraftQuantity(event.target.form);
+        this.paintShoppingSuggestions(event.target);
+      }
+    });
+    this.root.addEventListener('keydown',event=>this.handleShoppingSuggestionKey(event));
+    this.root.addEventListener('pointerdown',event=>{
+      if(event.target.closest('#sm-product-suggestions [role=option]')) event.preventDefault();
+    });
+    this.root.addEventListener('focusout',event=>{
+      if(event.target.id==='sm-product-input'&&!event.relatedTarget?.closest('#sm-product-suggestions')) this.closeShoppingSuggestions(event.target);
     });
     this.root.addEventListener('change', event => this.change(event.target));
     this.root.addEventListener('submit', event => this.submit(event));
     this.root.addEventListener('error', event => { if (event.target.tagName === 'IMG') event.target.hidden = true; }, true);
   }
 
-  static getStubConfig() { return {}; }
-  getCardSize() { return 8; }
-  setConfig(config) { this.title = config.title || 'ShopMate'; this.render(); }
+  static getStubConfig() { return {tabs:[],card_size:'small'}; }
+  static getConfigElement() { return document.createElement('shopmate-app-card-editor'); }
+  get cardSizePreset() {
+    const size=this.cardOptions?.card_size;
+    return Object.hasOwn(SM_CARD_SIZES,size)?size:'standard';
+  }
+  get foldStyle() {
+    const style=this.cardOptions?.fold_style;
+    return Object.hasOwn(SM_FOLD_STYLES,style)?style:'standard';
+  }
+  get foldShowsPreview() { return this.page==='shopping'&&this.foldStyle!=='standard'&&!this.foldOpen; }
+  get foldProductLimit() { return Number(this.cardOptions?.fold_products)===1?1:2; }
+  get foldAnimationStyle() {
+    const value=this.cardOptions?.fold_motion;
+    return ['smooth','spring','none'].includes(value)?value:'smooth';
+  }
+  getCardSize() { return this.foldShowsPreview?2:SM_CARD_SIZES[this.cardSizePreset].estimate; }
+  get cardTabs() {
+    const tabs=Array.isArray(this.cardOptions?.tabs)?this.cardOptions.tabs:SM_DEFAULT_TABS;
+    return ['shopping',...SM_OPTIONAL_TABS.filter(tab=>tabs.includes(tab))];
+  }
+  get cardPhotos() { return this.cardOptions?.show_photos ?? this.settings.photos; }
+  get cardAppearance() {
+    return {...this.settings.appearance,...(this.cardOptions?.density?{density:this.cardOptions.density}:{}),...(this.cardOptions?.effect?{effect:this.cardOptions.effect}:{})};
+  }
+  setConfig(config) {
+    const previousStyle=this.foldStyle;
+    const previousStart=this.cardOptions?.fold_start_open===true;
+    this.cardOptions={...config};
+    if(previousStyle!==this.foldStyle||previousStart!==(config.fold_start_open===true)) {
+      this.foldOpen=config.fold_start_open===true;
+      this.foldPage=0;
+    }
+    this.title=config.title || 'ShopMate';
+    this.cardShowRemove=typeof config.show_remove==='boolean'?config.show_remove:undefined;
+    if(!this.cardTabs.includes(this.page)) this.page='shopping';
+    this.render();
+  }
   set hass(value) {
     const previous = this._hass;
     if(this._hass?.user?.id!==value?.user?.id){this.walletCards={};this.walletQuery='';this.walletRemoved='';this.walletMessage='';if(this.dialog.open)this.dialog.close();}
     this._hass = value;
-    if (previous?.user?.id !== value?.user?.id) void this.loadProfile();
+    if (previous?.user?.id !== value?.user?.id) {
+      void this.loadProfile();
+      void this.loadCompactProgress();
+    }
     const sensor = value?.states?.[SENSOR] || Object.values(value?.states || {}).find(state=>state.attributes?.shopmate_catalogue === true);
     const todo = sharedList(value?.states);
     this.todoListId = todo?.entity_id;
@@ -447,6 +1246,7 @@ class ShopMateAppCard extends HTMLElement {
     }
     this.render(); void this.refresh();
     void this.loadProfile();
+    void this.loadCompactProgress();
     void this.loadStoreLists();
     this.cameraVisibility = () => { if (document.hidden) this.stopEANCamera(); };
     document.addEventListener('visibilitychange',this.cameraVisibility);
@@ -455,7 +1255,11 @@ class ShopMateAppCard extends HTMLElement {
   disconnectedCallback() {
     this.recipeUpdates?.close();
     this.recipeUpdates = undefined;
+    clearTimeout(this.foldTimer);
+    this.foldTimer=null;
+    this.foldResize?.cancel();
     clearInterval(this.storeTimer);
+    clearTimeout(this.compactProgressTimer);
     document.removeEventListener('visibilitychange',this.cameraVisibility);
     this.stopEANCamera();
   }
@@ -463,8 +1267,9 @@ class ShopMateAppCard extends HTMLElement {
   get products() { return array(this.data.products); }
   get pending() { return this.items.filter(item => item.status !== 'completed'); }
   get language() {
-    const language = this.settings.language;
-    return String(language).split('-')[0] === 'pl' ? 'pl' : 'en';
+    const language = this.cardOptions?.language || this.settings.language;
+    const effective=language==='auto'?this._hass?.language:language;
+    return String(effective).toLowerCase().split(/[-_]/)[0] === 'pl' ? 'pl' : 'en';
   }
   t(index) { return COPY[this.language][index]; }
   button(label, action, key = '', primary = false) {
@@ -475,7 +1280,7 @@ class ShopMateAppCard extends HTMLElement {
   art(product) {
     const category = array(this.data.categories).find(item => item.id === product?.category);
     let photo = '';
-    if (this.settings.photos && product?.image_url) {
+    if (this.cardPhotos && product?.image_url) {
       try {
         const url = new URL(product.image_url, document.baseURI);
         if (url.origin === window.location.origin && ['https:','http:'].includes(url.protocol)) photo = '<img src="'+esc(url.href)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
@@ -568,9 +1373,27 @@ class ShopMateAppCard extends HTMLElement {
     return records.length ? records.map(record => '<article class="row"><div class="body"><h3>'+esc(this.products.find(p => p.id === record.product_id)?.name || record.product)+'</h3><small>'+esc([record.quantity && record.quantity+' \u00d7 '+(record.variant || ''),record.shop,record.date].filter(Boolean).join(' \u00b7 '))+'</small></div></article>').join('') : this.empty();
   }
   parseItem(item) {
-    const parts = String(item.summary ?? '').split(' - ');
-    const match = parts.length === 4 && /^(\d+) x (.+)$/.exec(parts[1]);
-    return match ? {name:parts[0],quantity:Number(match[1]),variant:match[2],shop:parts[2],priority:parts[3]} : {name:item.summary || ''};
+    const summary=String(item.summary ?? '');
+    const legacy=/^(.+?) - (\d+) x (.+?) -\s+(.*)$/.exec(summary);
+    if(legacy) {
+      const context=legacy[4].trim();
+      const separator=context.indexOf(' - ');
+      const emptyPriority=context.endsWith(' -');
+      const emptyShop=context==='-' || context.startsWith('- ');
+      if(separator>=0 || emptyPriority || emptyShop) {
+        const shop=emptyShop?'':separator>=0?context.slice(0,separator):context.slice(0,-2);
+        const priority=emptyShop?context.slice(1).trim():separator>=0?context.slice(separator+3):'';
+        return {name:legacy[1],quantity:Number(legacy[2]),variant:legacy[3],shop,priority,format:'legacy'};
+      }
+    }
+    const suffix=/\s+[×x]\s*(\d+)\s*$/i.exec(summary);
+    const quantity=suffix ? Number(suffix[1]) : 0;
+    return suffix&&Number.isSafeInteger(quantity)&&quantity>0&&summary.slice(0,suffix.index).trim()
+      ? {name:summary.slice(0,suffix.index).trim(),quantity,format:'suffix'} : {name:summary};
+  }
+  compactQuantityName(info, quantity) {
+    if(info.format==='legacy') return [info.name,quantity+' x '+info.variant,info.shop,info.priority].join(' - ');
+    return info.name+' × '+quantity;
   }
   shoppingRows(items) {
     return items.length ? items.map(item => {
@@ -592,7 +1415,7 @@ class ShopMateAppCard extends HTMLElement {
       name:this.products.find(product=>product.id===entry.product_id)?.name || entry.product,
       quantity:entry.quantity,variant:entry.variant,shop:entry.shop,date:entry.date,
     }));
-    const fromStores=Object.values(this.storeLists?.purchases || {}).map(entry=>({...entry,shop:this.storeLists.stores[entry.store]?.name || entry.store}));
+    const fromStores=Object.values(this.storeLists?.purchases || {}).map(entry=>({...entry,shop:this.storeLists.stores[entry.store]?.name || entry.store_name || entry.store}));
     const rows=[...fromLegacy,...fromStores].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,20);
     return '<section><h2>'+icon('mdi:history')+this.t(22)+'</h2>'+(rows.length?rows.map(entry=>{
       const parsed=Date.parse(entry.date);
@@ -1079,7 +1902,7 @@ class ShopMateAppCard extends HTMLElement {
     const restock=proposals.length?'<h2>'+t.low+'</h2>'+proposals.map(({id,item,shortage,queued})=>'<article class="row"><div class="body"><h3>'+esc(item.name)+'</h3><small>'+esc(t.uncovered+' '+shortage+' '+(t[item.unit]||item.unit)+(queued.total?' \u00b7 '+t.pending+' '+queued.total:''))+'</small></div>'+control('restock',id,t.suggest)+'</article>').join(''):'';
     const contents=locs.filter(([id])=>!this.inventoryFilter || this.inventoryFilter===id).map(([id,location])=>{
       const stock=items.filter(([,item])=>item.location===id).map(([key,item])=>{
-        const photo=this.settings.photos && item.image ? '<img alt="" data-stock-image="'+esc(item.image)+'">':'';
+        const photo=this.cardPhotos && item.image ? '<img alt="" data-stock-image="'+esc(item.image)+'">':'';
         return '<article class="row"><div class="art">'+icon('mdi:package-variant-closed')+photo+'</div><div class="body"><h3>'+esc(item.name)+'</h3><small>'+esc(item.quantity+' '+(t[item.unit]||item.unit)+(item.expiry?' \u00b7 '+t.expiry+' '+item.expiry:'')+' \u00b7 '+t.added+' '+item.added.slice(0,10))+'</small></div><div class="actions">'+control('minus',key,'\u2212',item.quantity<=0)+control('plus',key,'+')+control('edit',key,this.t(15))+control('remove',key,this.t(16))+'</div></article>';
       }).join('');
       return '<h2>'+esc(location.name || t[id])+'</h2>'+(stock || '<p class="empty">'+t.empty+'</p>');
@@ -1119,6 +1942,812 @@ class ShopMateAppCard extends HTMLElement {
       this.dialog.close(); this.renderInventoryItems();
     } else this.dialog.querySelector('#form-status').textContent=this.invText.error;
   }
+
+  get compactCopy() {
+    return this.language==='pl'
+      ? {title:'Zakupy', shared:'Główna lista', newList:'Utwórz listę', listName:'Nazwa listy', listExists:'Lista o tej nazwie już istnieje.', listFailed:'Nie udało się utworzyć listy. Spróbuj ponownie.', deleteList:'Usuń listę', deleteDetails:'Produkty z tej listy zostaną usunięte.', deleteFailed:'Nie udało się usunąć listy. Spróbuj ponownie.', cancel:'Anuluj', clearMain:'Wyczyść główną listę', clearAll:'Usuń wszystkie produkty', clearDetails:'Usuniesz kupione i nieodhaczone produkty z Głównej listy.', clearCount:'Pozycje do usunięcia', clearChanged:'Lista się zmieniła. Zamknij to okno i sprawdź aktualną zawartość przed czyszczeniem.', clearFailed:'Nie udało się wyczyścić Głównej listy. Sprawdź jej zawartość i spróbuj ponownie.', mainCleared:'Usunięto produkty z Głównej listy.', add:'Dodaj', product:'Dodaj produkt', list:'Wybierz listę', done:'Kupione', empty:'Tu pojawią się Twoje zakupy.', undo:'Cofnij usunięcie', photo:'Źródła zdjęć', check:'Odhacz', uncheck:'Przywróć na listę', qty:'Zmień ilość', removed:'Usunięto z listy.', load:'Wczytywanie listy…'}
+      : {title:'Shopping', shared:'Main list', newList:'Create list', listName:'List name', listExists:'A list with this name already exists.', listFailed:'Could not create the list. Please try again.', deleteList:'Delete list', deleteDetails:'The items on this list will be deleted.', deleteFailed:'Could not delete the list. Please try again.', cancel:'Cancel', clearMain:'Clear main list', clearAll:'Remove all items', clearDetails:'This removes bought and unchecked items from the Main list.', clearCount:'Items to remove', clearChanged:'The list changed. Close this dialogue and review the current items before clearing it.', clearFailed:'Could not clear the Main list. Check its items and try again.', mainCleared:'Items removed from the Main list.', add:'Add', product:'Add a product', list:'Choose list', done:'Bought', empty:'Your shopping items will appear here.', undo:'Undo removal', photo:'Photo credits', check:'Mark as bought', uncheck:'Put back on the list', qty:'Change quantity', removed:'Removed from the list.', load:'Loading list…'};
+  }
+  compactStore() {
+    if(this.cardOptions?.show_stores===false) return '';
+    const stores=this.storeLists?.stores || {};
+    const selected=this.selectedStore ?? this.storeLists?.default ?? '';
+    return stores[selected]?.custom===true ? selected : '';
+  }
+  shoppingCategoryKey(id) {
+    const key=words(id).join('-');
+    if(['other','others','pozostale','uncategorised','uncategorized','inne'].includes(key)) return '';
+    if(Object.hasOwn(SHOPPING_CATEGORY_ALIASES,key)) return SHOPPING_CATEGORY_ALIASES[key];
+    if(Object.hasOwn(SHOPPING_CATEGORIES,key)) return key;
+    return id && this.categories.some(category=>category.id===id) ? id : '';
+  }
+  shoppingCategoryLabel(id) {
+    const labels=Object.hasOwn(SHOPPING_CATEGORIES,id)?SHOPPING_CATEGORIES[id]:null;
+    if(labels) return labels[this.language==='pl'?0:1];
+    const category=this.categories.find(entry=>entry.id===id);
+    return category?.names?.[this.language] || category?.name || (this.language==='pl'?'Pozostałe':'Other');
+  }
+  compactCategory(name, product, packaged, saved) {
+    const catalogue=this.shoppingCategoryKey(product?.category || packaged?.uk_catalogue_category);
+    return classifyShoppingProduct(name,catalogue,this.shoppingCategoryKey(saved));
+  }
+
+  compactStoreKey(store) {
+    const label=normalize(this.storeLists?.stores?.[store]?.name || store || '');
+    return ['lidl','tesco','aldi'].find(key=>label===key || label.startsWith(key+' ')) || '';
+  }
+  compactProduct(name, key, store='') {
+    const product=this.products.find(item=>item.id===key) || this.findProduct(name);
+    const packages=array(this.compactPackages);
+    if(key?.startsWith('ean:')) return {product,packaged:packages.find(item=>'ean:'+item.ean===key)};
+    const target=normalize(name).trim();
+    if(!target) return {product};
+    const exact=packages.filter(item=>[item.name,...Object.values(item.names || {}),...array(item.aliases)].some(label=>normalize(label).trim()===target));
+    const storeKey=this.compactStoreKey(store);
+    const observed=storeKey ? exact.filter(item=>Object.hasOwn(item.store_observations || {},storeKey)) : [];
+    if(observed.length===1) return {product,packaged:observed[0]};
+    return {product,packaged:!product&&!storeKey&&exact.length===1?exact[0]:undefined};
+  }
+  openCompactPreview(item, store) {
+    const pl=this.language==='pl';
+    const {product,packaged}=this.compactProduct(item.name,item.product,store);
+    const photo=this.compactPhoto(product,packaged);
+    if(!photo) return;
+    const storeKey=this.compactStoreKey(store);
+    const storeLabel=storeKey&&Object.hasOwn(packaged?.store_observations || {},storeKey) ? this.storeLists.stores[store].name : '';
+    const name=shoppingProductDisplayName(item.name,this.language,product,packaged);
+    const packageName=packaged?.names?.[this.language] || '';
+    const metadata=packaged ? [packaged.brand,packaged.quantity].filter(Boolean).map(esc).join(' · ') : '';
+    const exact=packaged && item.product==='ean:'+packaged.ean;
+    const identification=exact?(pl?'Wybrane opakowanie':'Selected packaging'):(pl?'Podpowiedź z katalogu':'Catalogue suggestion');
+    const foot=packaged?identification+(storeLabel?' · '+esc(storeLabel):''):(pl?'Zdjęcie poglądowe':'Reference photo');
+    const offLink=packaged?.source==='open_food_facts'&&/^[0-9]{8,14}$/.test(packaged.ean)?'<a href="https://world.openfoodfacts.org/product/'+esc(packaged.ean)+'" target="_blank" rel="noopener noreferrer">Open Food Facts</a>':'';
+    const scanner=this.cardTabs.includes('products')?this.button(pl?'Otwórz skaner':'Open scanner','go-scanner'):'';
+    const close=this.button(pl?'Zamknij':'Close','cancel');
+    this.formAction=null;
+    this.dialog.classList.add('sm-product-preview');
+    this.dialog.setAttribute('aria-labelledby','shopmate-preview-title');
+    this.dialog.innerHTML='<h2 id="shopmate-preview-title">'+esc(name)+'</h2><div class="sm-preview-media">'+photo+'</div><div class="sm-preview-details"><small>'+foot+'</small>'+(packageName&&packageName!==name?'<strong>'+esc(packageName)+'</strong>':'')+(metadata?'<span>'+metadata+'</span>':'')+(packaged?.ean?'<small>EAN '+esc(packaged.ean)+'</small>':'')+(offLink?'<small>'+offLink+'</small>':'')+'</div><div class="actions">'+close+scanner+'</div>';
+    this.dialog.showModal();
+    this.hydrateCompactPhotos(this.dialog);
+    this.playAppearanceEffect(this.dialog.querySelector('.sm-preview-media'));
+  }
+
+  async loadCompactPackages() {
+    if(!this._hass?.callWS || this.compactPackages || this.loadingCompactPackages) return;
+    this.loadingCompactPackages=true;
+    try {
+      this.compactPackages=array(await this._hass.callWS({type:'shopmate/catalogue/list'}));
+      this.paintCompactShopping();
+    } catch {} finally { this.loadingCompactPackages=false; }
+  }
+  compactPhoto(product, packaged) {
+    if(!this.cardPhotos) return '';
+    if(packaged?.image) return '<img class="sm-thumb" alt="" data-compact-photo="'+esc(packaged.image)+'" decoding="async">';
+    if(!product?.image_url) return '';
+    let source;
+    try { source=new URL(product.image_url,document.baseURI); } catch { return ''; }
+    if(source.origin!==window.location.origin || !['https:','http:'].includes(source.protocol)) return '';
+    return '<img class="sm-thumb" alt="" src="'+esc(source.href)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
+  }
+  hydrateCompactPhotos(host) {
+    this.packageImages ||= new Map();
+    for(const photo of host.querySelectorAll('[data-compact-photo]')) {
+      const name=photo.dataset.compactPhoto;
+      if(!this.packageImages.has(name)) {
+        if(this.packageImages.size>=32) this.packageImages.delete(this.packageImages.keys().next().value);
+        this.packageImages.set(name,this._hass.callWS({type:'shopmate/catalogue/image',name}).catch(error=>{this.packageImages.delete(name);throw error;}));
+      }
+      void this.packageImages.get(name).then(({mime,base64})=>{
+        if(photo.isConnected && ['image/jpeg','image/png','image/webp'].includes(mime)) photo.src='data:'+mime+';base64,'+base64;
+      }).catch(()=>photo.remove());
+    }
+  }
+
+  compactItems(store) {
+    return store ? Object.entries(this.storeLists.stores[store].items).map(([uid,item])=>({...item,uid,done:item.bought})) : this.items.map(item=>({...this.parseItem(item),uid:item.uid,done:item.status==='completed'}));
+  }
+  async loadCompactProgress() {
+    const user=this._hass?.user?.id;
+    if(!user || !this._hass?.callWS || this.compactProgressUser===user) return;
+    this.compactProgressUser=user;
+    this.compactProgressBaselines=null;
+    this.compactProgressDeadlines={};
+    this.compactUndoBought=null;
+    clearTimeout(this.compactProgressTimer);
+    this.compactLastProgress=new Map();
+    let saved;
+    try { saved=JSON.parse(localStorage.getItem('shopmate-shopping-progress:'+user) || 'null'); } catch {}
+    try {
+      const remote=await this._hass.callWS({type:'frontend/get_user_data',key:'shopmate-shopping-progress'});
+      if(remote?.value && typeof remote.value==='object') saved=remote.value;
+    } catch {}
+    if(this._hass?.user?.id!==user) return;
+    const validScope=scope=>scope.startsWith('todo:')||scope.startsWith('todo.')||scope.startsWith('store:');
+    this.compactProgressBaselines=Object.fromEntries(Object.entries(saved?.baselines || saved || {}).filter(([scope,ids])=>validScope(scope)&&Array.isArray(ids)).map(([scope,ids])=>[scope,ids.filter(id=>typeof id==='string')]));
+    const now=Date.now();
+    this.compactProgressDeadlines=Object.fromEntries(Object.entries(saved?.deadlines || {}).filter(([scope,deadline])=>validScope(scope)&&Number.isFinite(deadline)&&deadline<=now+60000));
+    this.paintCompactShopping();
+  }
+  saveCompactProgress() {
+    const user=this._hass?.user?.id;
+    if(!user || !this.compactProgressBaselines) return;
+    const snapshot={baselines:{...this.compactProgressBaselines},deadlines:{...this.compactProgressDeadlines}};
+    try { localStorage.setItem('shopmate-shopping-progress:'+user,JSON.stringify(snapshot)); } catch {}
+    this.compactProgressWrite=Promise.resolve(this.compactProgressWrite).catch(()=>{}).then(async()=>{
+      if(this._hass?.user?.id===user) await this._hass.callWS({type:'frontend/set_user_data',key:'shopmate-shopping-progress',value:snapshot});
+    }).catch(()=>{});
+  }
+  compactProgressCounts(scope,pending,completed) {
+    const state=this.compactProgressBaselines;
+    if(!state) return null;
+    if(!Object.hasOwn(state,scope)) {
+      state[scope]=completed.map(item=>item.uid).filter(Boolean);
+      this.saveCompactProgress();
+    } else {
+      const active=new Set(pending.map(item=>item.uid));
+      if(state[scope].some(id=>active.has(id))) {
+        state[scope]=state[scope].filter(id=>!active.has(id));
+        this.saveCompactProgress();
+      }
+    }
+    const previous=new Set(state[scope]);
+    const bought=completed.filter(item=>item.uid&&!previous.has(item.uid)).length;
+    return {bought,left:pending.length,total:bought+pending.length};
+  }
+
+  compactResetRound(scope,completed) {
+    this.compactProgressBaselines[scope]=completed.map(item=>item.uid).filter(Boolean);
+    delete this.compactProgressDeadlines[scope];
+    this.saveCompactProgress();
+  }
+  compactRound(scope,pending,completed,now=Date.now()) {
+    const counts=this.compactProgressCounts(scope,pending,completed);
+    if(!counts) return null;
+    const deadlines=this.compactProgressDeadlines;
+    if(counts.left || !counts.bought) {
+      if(Object.hasOwn(deadlines,scope)) {
+        delete deadlines[scope];
+        this.saveCompactProgress();
+      }
+      return {...counts,deadline:0};
+    }
+    let deadline=deadlines[scope];
+    if(!deadline) {
+      deadline=now+60000;
+      deadlines[scope]=deadline;
+      this.saveCompactProgress();
+    }
+    if(now>=deadline) {
+      this.compactResetRound(scope,completed);
+      return {bought:0,left:0,total:0,deadline:0};
+    }
+    return {...counts,deadline};
+  }
+  paintCompactProgress(host,store,pending,completed) {
+    clearTimeout(this.compactProgressTimer);
+    const section=host.querySelector('.sm-trip-progress');
+    if(this.cardOptions?.show_progress===false) { section.hidden=true; return; }
+    const ready=store || (this.hasList&&!this.listFailed);
+    const scope=store?'store:'+store:this.todoListId;
+    const now=Date.now();
+    const counts=ready&&this.compactRound(scope,pending,completed,now);
+    section.hidden=!counts?.total;
+    if(!counts?.total) {
+      if(counts) {
+        this.compactLastProgress.delete(scope);
+        const fill=section.querySelector('.sm-trip-fill');
+        fill.dataset.scope='';
+        fill.style.transform='scaleX(0)';
+        section.dataset.bought='0';
+      }
+      return;
+    }
+    const {bought,left,total,deadline}=counts;
+    const pl=this.language==='pl';
+    const finished=Boolean(deadline);
+    const percentage=Math.round(bought/total*100);
+    const message=(pl?'Kupione: ':'Bought: ')+bought+(pl?' z ':' of ')+total;
+    const label=section.querySelector('strong');
+    const heading=finished?(pl?'Gratulacje, wszystko kupione!':'Well done, everything is bought!'):message;
+    if(label.textContent!==heading) label.textContent=heading;
+    section.dataset.finished=String(finished);
+    section.querySelector('.sm-trip-percent').textContent=percentage+'%';
+    const leftLabel=section.querySelector('.sm-trip-left');
+    leftLabel.hidden=finished;
+    leftLabel.textContent=(pl?'Zostało: ':'Left: ')+left;
+    const countdown=section.querySelector('.sm-trip-countdown');
+    countdown.hidden=!finished;
+    const seconds=finished?Math.ceil((deadline-now)/1000):0;
+    countdown.textContent=finished?(pl?'Pasek zniknie za ':'Progress bar hides in ')+seconds+' s':'';
+    section.querySelector('.sm-trip-reset').hidden=finished||!bought;
+    section.querySelector('.sm-trip-undo').hidden=!finished||Boolean(store)||!completed.some(item=>item.uid===this.compactUndoBought);
+    const meter=section.querySelector('[role=progressbar]');
+    meter.setAttribute('aria-valuenow',String(percentage));
+    meter.setAttribute('aria-valuetext',message);
+    const fill=section.querySelector('.sm-trip-fill');
+    const previous=this.compactLastProgress.get(scope) ?? percentage;
+    const scale='scaleX('+percentage/100+')';
+    fill.dataset.target=scale;
+    if(fill.dataset.scope!==scope) {
+      fill.dataset.scope=scope;
+      fill.style.transform='scaleX('+previous/100+')';
+      requestAnimationFrame(()=>{if(fill.isConnected&&fill.dataset.scope===scope&&fill.dataset.target===scale)fill.style.transform=scale;});
+    } else fill.style.transform=scale;
+    if(bought>(Number(section.dataset.bought)||0) && percentage>previous) this.playAppearanceEffect(section.querySelector('.sm-trip-percent'));
+    section.dataset.bought=String(bought);
+    this.compactLastProgress.set(scope,percentage);
+    if(finished) this.compactProgressTimer=setTimeout(()=>{
+      if(!host.isConnected||this.compactStore()!==store)return;
+      const items=this.compactItems(store);
+      this.paintCompactProgress(host,store,items.filter(item=>!item.done),items.filter(item=>item.done));
+    },Math.max(10,deadline-now-(seconds-1)*1000));
+  }
+
+  get foldCopy() {
+    return this.language==='pl'
+      ? {open:'Zobacz całą listę',close:'Zwiń',pause:'Wstrzymaj zmianę produktów',resume:'Wznów zmianę produktów',preview:'Podgląd zakupów'}
+      : {open:'View full list',close:'Collapse',pause:'Pause product rotation',resume:'Resume product rotation',preview:'Shopping preview'};
+  }
+  foldHeaderControls() {
+    const wallet=this.cardTabs.includes('wallet')&&this.cardOptions?.fold_cards!==false
+      ? '<button class="btn sm-fold-wallet" type="button" data-do="navigate" data-key="wallet" hidden>'+icon('mdi:credit-card-outline')+SM_TAB_LABELS.wallet[this.language==='pl'?0:1]+'</button>' : '';
+    return '<div class="sm-fold-header">'+wallet+'<button class="btn sm-fold-collapse" data-do="compact-fold-close" type="button" aria-controls="sm-full-shopping" aria-expanded="true">'+icon('mdi:chevron-up')+this.foldCopy.close+'</button></div>';
+  }
+  foldPreviewMarkup() {
+    const copy=this.foldCopy;
+    return '<section class="sm-fold-preview" aria-label="'+copy.preview+'" hidden><div class="sm-fold-bar"><span class="sm-fold-list-name"></span><div class="sm-fold-tools"><button class="btn sm-fold-pause" data-do="compact-fold-pause" type="button" hidden></button><button class="btn sm-fold-open" type="button" data-do="compact-fold-open" aria-controls="sm-full-shopping" aria-expanded="false">'+copy.open+icon('mdi:chevron-down')+'</button></div></div><ul class="sm-fold-items" aria-label="'+copy.preview+'"></ul><p class="sm-fold-empty" hidden></p><p class="sm-fold-message" role="status" hidden></p></section>';
+  }
+  syncFoldView() {
+    const folded=this.foldShowsPreview;
+    this.root.dataset.shoppingFolded=String(folded);
+    this.navigation.hidden=folded||this.cardTabs.length===1;
+    const preview=this.main.querySelector('.sm-fold-preview');
+    const full=this.main.querySelector('.sm-full-shopping');
+    const collapse=this.root.querySelector('.sm-fold-collapse');
+    const wallet=this.root.querySelector('.sm-fold-wallet');
+    if(preview) preview.hidden=!folded;
+    if(full) full.hidden=folded;
+    if(collapse) collapse.hidden=folded;
+    if(wallet) wallet.hidden=!folded;
+    if(!folded) {
+      clearTimeout(this.foldTimer);
+      this.foldTimer=null;
+    }
+  }
+  get foldPageCount() { return Math.ceil(this.foldItems.length/this.foldProductLimit); }
+  paintFoldPreview() {
+    const preview=this.main.querySelector('.sm-fold-preview');
+    if(!preview) return;
+    const copy=this.foldCopy;
+    const shopCopy=this.compactCopy;
+    const list=preview.querySelector('.sm-fold-items');
+    const empty=preview.querySelector('.sm-fold-empty');
+    const message=preview.querySelector('.sm-fold-message');
+    const pause=preview.querySelector('.sm-fold-pause');
+    const selectedList=this.foldStore?this.storeLists?.stores?.[this.foldStore]?.name:shopCopy.shared;
+    preview.querySelector('.sm-fold-list-name').textContent=selectedList || shopCopy.shared;
+    pause.hidden=this.cardOptions?.fold_rotate!==true||this.foldPageCount<2;
+    const pauseLabel=this.foldPaused?copy.resume:copy.pause;
+    pause.setAttribute('aria-label',pauseLabel);
+    pause.setAttribute('title',pauseLabel);
+    pause.innerHTML=icon(this.foldPaused?'mdi:play':'mdi:pause');
+    this.foldPage=Math.min(this.foldPage,Math.max(0,this.foldPageCount-1));
+    const start=this.foldPage*this.foldProductLimit;
+    const entries=this.foldItems.slice(start,start+this.foldProductLimit);
+    empty.hidden=entries.length>0;
+    empty.textContent=this.foldStore||this.hasList?(this.listFailed&&!this.foldStore?this.t(48):shopCopy.empty):shopCopy.load;
+    const error=this.compactNotice===this.t(29);
+    message.hidden=!error;
+    message.textContent=error?this.compactNotice:'';
+    const markup=entries.map(({item,product,packaged,category})=>{
+      const style=Object.hasOwn(SHOPPING_CATEGORY_ICONS,category)?category:'other';
+      const name=esc(shoppingProductDisplayName(item.name,this.language,product,packaged));
+      const quantity=this.cardOptions?.fold_quantity!==false?'<small class="sm-fold-quantity">×'+esc(item.quantity || 1)+'</small>':'';
+      const check=this.cardOptions?.fold_check!==false&&item.uid?'<button type="button" class="sm-fold-check" data-do="compact-check" data-key="'+esc(item.uid)+'" aria-label="'+shopCopy.check+': '+name+'"><span aria-hidden="true"></span></button>':'';
+      return '<li class="sm-fold-item" data-category="'+style+'"><span class="sm-fold-icon">'+icon(SHOPPING_CATEGORY_ICONS[style])+'</span>'+quantity+check+'<span class="sm-fold-product">'+name+'</span></li>';
+    }).join('');
+    if(list.dataset.markup===markup) return;
+    const active=this.shadowRoot.activeElement;
+    const focusKey=active?.classList.contains('sm-fold-check')?active.dataset.key:undefined;
+    list.innerHTML=markup;
+    list.dataset.markup=markup;
+    if(focusKey&&this.foldShowsPreview) {
+      const checks=[...list.querySelectorAll('.sm-fold-check')];
+      (checks.find(button=>button.dataset.key===focusKey)||checks[0]||preview.querySelector('.sm-fold-open')).focus({preventScroll:true});
+    }
+  }
+  scheduleFoldRotation() {
+    const enabled=this.isConnected&&this.foldShowsPreview&&this.cardOptions?.fold_rotate===true&&!this.foldPaused&&this.foldPageCount>1;
+    if(!enabled) {
+      clearTimeout(this.foldTimer);
+      this.foldTimer=null;
+      return;
+    }
+    if(this.foldTimer) return;
+    const requested=String(this.cardOptions?.fold_interval);
+    const delay=Number(SM_FOLD_INTERVALS.includes(requested)?requested:'6')*1000;
+    this.foldTimer=setTimeout(()=>{
+      this.foldTimer=null;
+      const items=this.main.querySelector('.sm-fold-items');
+      if(this.foldShowsPreview&&!this.foldPaused&&this.foldPageCount>1&&!document.hidden&&!this.saving&&!this.updatingStores&&items&&!items.matches(':hover')&&!items.contains(this.shadowRoot.activeElement)) {
+        this.foldPage=(this.foldPage+1)%this.foldPageCount;
+        this.paintFoldPreview();
+        this.animateFoldItems([...preview.querySelectorAll('.sm-fold-item')]);
+      }
+      this.scheduleFoldRotation();
+    },delay);
+  }
+  get foldAllowsMotion() {
+    return this.foldAnimationStyle!=='none'&&this.cardAppearance.effect!=='none'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  animateFoldItems(elements) {
+    if(!this.foldAllowsMotion) return;
+    const tiles=this.foldStyle==='tiles';
+    const spring=this.foldAnimationStyle==='spring';
+    elements.forEach((element,index)=>{
+      element.animate([{opacity:.25,transform:tiles?'translateY(7px) scale(.96)':'translateX(-7px)'},{opacity:1,transform:'none'}],{
+        duration:spring?300:215,delay:index*32,easing:spring?'cubic-bezier(.21,.81,.25,1.2)':'ease-out',fill:'backwards'
+      });
+    });
+  }
+  setFoldOpen(open) {
+    if(this.foldStyle==='standard'||this.page!=='shopping'||open===Boolean(this.foldOpen)) return;
+    const before=this.root.getBoundingClientRect().height;
+    this.foldResize?.cancel();
+    this.foldOpen=open;
+    this.syncFoldView();
+    if(!open) this.paintFoldPreview();
+    if(this.foldAllowsMotion) {
+      const after=this.root.getBoundingClientRect().height;
+      this.foldResize=this.root.animate([{height:before+'px',overflow:'clip'},{height:after+'px',overflow:'clip'}],{
+        duration:this.foldAnimationStyle==='spring'?375:275,easing:'cubic-bezier(.22,.85,.26,1)'
+      });
+      const items=open?[this.main.querySelector('.sm-list-box')].filter(Boolean):[...this.main.querySelectorAll('.sm-fold-item')];
+      this.animateFoldItems(items);
+    }
+    this.root.querySelector(open?'.sm-fold-collapse':'.sm-fold-open')?.focus({preventScroll:true});
+    this.scheduleFoldRotation();
+  }
+  compactShopping() {
+    const copy=this.compactCopy;
+    const pl=this.language==='pl';
+    const shop='<select class="sm-list-select sm-add-shop" name="shop" aria-label="'+(pl?'Sklep dla produktu':'Store for this item')+'"><option value="">'+(pl?'Sklep (opcjonalnie)':'Store (optional)')+'</option><option value="Lidl">Lidl</option><option value="Tesco">Tesco</option></select>';
+    const qty='<span class="sm-qty-stepper sm-add-qty" role="group" aria-label="'+(pl?'Ilość produktu':'Product quantity')+'" hidden><span class="sm-count" aria-live="polite">×1</span><button type="button" data-do="compact-draft-qty-up" aria-label="'+(pl?'Zwiększ ilość przed dodaniem':'Increase quantity before adding')+'">'+icon('mdi:chevron-up')+'</button><button type="button" data-do="compact-draft-qty-down" aria-label="'+(pl?'Zmniejsz ilość przed dodaniem':'Decrease quantity before adding')+'" disabled>'+icon('mdi:chevron-down')+'</button></span>';
+    const progress='<div class="sm-trip-progress" hidden><div class="sm-trip-top"><strong aria-live="polite"></strong><span class="sm-trip-percent"></span></div><div class="sm-trip-track" role="progressbar" aria-label="'+(pl?'Postęp zakupów':'Shopping progress')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="sm-trip-fill"></span></div><div class="sm-trip-bottom"><span class="sm-trip-left"></span><span class="sm-trip-countdown" hidden></span><span class="sm-trip-actions"><button type="button" class="btn sm-trip-reset" data-do="compact-progress-reset" hidden>'+(pl?'Nowe zakupy':'Start new trip')+'</button><button type="button" class="btn sm-trip-reset sm-trip-undo" data-do="compact-progress-undo" hidden>'+(pl?'Cofnij odhaczenie':'Undo last check')+'</button></span></div></div>';
+    return '<section class="sm-compact"><div class="sm-list-box"><div class="sm-list-head"><h1>'+copy.title+' <small id="sm-shopping-count"></small></h1><span class="sm-store-picker"><select class="sm-list-select" id="store-filter" aria-label="'+copy.list+'"></select><button class="btn sm-create-list" type="button" data-do="compact-new-list">'+copy.newList+'</button><button class="btn sm-delete-list" type="button" data-do="compact-delete-list" aria-label="'+copy.deleteList+'" title="'+copy.deleteList+'" hidden>'+icon('mdi:trash-can-outline')+copy.deleteList+'</button><button class="btn sm-store-link" type="button" data-do="compact-catalogue" hidden></button></span></div><form class="sm-quick-add" id="sm-quick-add"><input id="sm-product-input" name="product" type="text" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="sm-product-suggestions" aria-label="'+copy.product+'" placeholder="'+copy.product+'" maxlength="150" required>'+shop+'<span class="sm-add-controls">'+qty+'<button class="btn primary" type="submit">'+copy.add+'</button></span></form><div class="sm-suggestions" id="sm-product-suggestions" role="listbox" aria-label="'+(pl?'Podpowiedzi produktów':'Product suggestions')+'" hidden></div>'+progress+'<div class="sm-shopping-status" role="status"></div><section id="sm-shared-list"><div id="sm-compact-rows"></div></section></div></section>';
+  }
+  paintCompactShopping(focus) {
+    const host=this.main.querySelector('.sm-compact');
+    if(!host) return;
+    const copy=this.compactCopy;
+    const store=this.compactStore();
+    const picker=host.querySelector('#store-filter');
+    const form=host.querySelector('#sm-quick-add');
+    form.dataset.shared=String(!store);
+    const showStores=this.cardOptions?.show_stores!==false;
+    picker.hidden=!showStores;
+    host.querySelector('.sm-create-list').hidden=!showStores;
+    form.elements.shop.hidden=!showStores||Boolean(store);
+    form.elements.shop.disabled=form.elements.shop.hidden;
+    host.querySelector('.sm-delete-list').hidden=!store;
+    const lists=Object.entries(this.storeLists?.stores || {}).filter(([,list])=>list.custom===true).map(([id,list])=>({id,name:list.name}));
+    const options=this.options([{id:'',name:copy.shared},...lists],'');
+    if(picker.dataset.options!==options) {
+      picker.innerHTML=options;
+      picker.dataset.options=options;
+    }
+    picker.value=store;
+    const index=lists.findIndex(list=>list.id===store)+1;
+    const hue=(215+index*137.508)%360;
+    picker.style.setProperty('--sm-list-color','hsl('+hue+' 70% '+(this.root.classList.contains('dark')?'64%':'44%')+')');
+    const shopLink=host.querySelector('.sm-store-link');
+    shopLink.hidden=!this.cardTabs.includes('products')||!this.compactStoreKey(store);
+    shopLink.textContent=store ? (this.language==='pl'?'Opakowania · ':'Packaged products · ')+this.storeLists.stores[store].name : '';
+    const items=this.compactItems(store);
+    const pending=items.filter(item=>!item.done);
+    const completed=items.filter(item=>item.done);
+    this.paintCompactProgress(host,store,pending,completed);
+    const groups=new Map();
+    for(const item of pending) {
+      const match=this.compactProduct(item.name,item.product,store);
+      const category=this.compactCategory(item.name,match.product,match.packaged,item.category);
+      if(!groups.has(category)) groups.set(category,[]);
+      groups.get(category).push({item,...match});
+    }
+    const keys=[...new Set([...this.categories.map(category=>this.shoppingCategoryKey(category.id)),...Object.keys(SHOPPING_CATEGORIES),...groups.keys()].filter(Boolean)),''];
+    const renderRow=({item,product,packaged})=>{
+      const name=esc(shoppingProductDisplayName(item.name,this.language,product,packaged)), uid=esc(item.uid || '');
+      const toggle='<button class="sm-product-toggle" type="button" data-do="compact-check" data-key="'+uid+'" aria-label="'+(item.done?(store?copy.done:copy.uncheck):copy.check)+': '+name+'" aria-pressed="'+Boolean(item.done)+'"'+(!uid||(store&&item.done)?' disabled':'')+'><span class="sm-tick" aria-hidden="true">'+(item.done?icon('mdi:check'):'')+'</span></button>';
+      const photo=this.compactPhoto(product,packaged);
+      const preview=photo&&uid?'<button class="sm-preview-thumb" type="button" data-do="compact-preview" data-key="'+uid+'" aria-label="'+(this.language==='pl'?'Pokaż zdjęcie':'View product photo')+': '+name+'">'+photo+'</button>':'';
+      const variant=(packaged?[packaged.brand,packaged.quantity].filter(Boolean).join(' · '):item.variant)||'';
+      const shop=normalize(item.shop || '').trim();
+      const shopLabel=shop==='lidl'?'Lidl':shop==='tesco'?'Tesco':'';
+      const detail=[!store?shopLabel:'',variant!=='szt.'&&variant!=='pcs'?variant:''].filter(Boolean).join(' · ');
+      const label='<span class="sm-product-copy">'+name+(detail&&detail!=='szt.'&&detail!=='pcs'?'<small>'+esc(detail)+'</small>':'')+'</span>';
+      const amount=item.quantity || 1;
+      const pl=this.language==='pl';
+      const step=(action,glyph,label,disabled)=>'<button type="button" data-do="'+action+'" data-key="'+uid+'" aria-label="'+label+': '+name+'"'+(!uid||disabled?' disabled':'')+'>'+icon(glyph)+'</button>';
+      const count='<span class="sm-count">×'+esc(amount)+'</span>';
+      const quantity=item.done?count:store?'<button class="btn sm-count" type="button" data-do="compact-edit" data-key="'+uid+'" aria-label="'+copy.qty+': '+name+'"'+(!uid?' disabled':'')+'>×'+esc(amount)+'</button>':'<span class="sm-qty-stepper">'+count+step('compact-qty-up','mdi:chevron-up',pl?'Zwiększ ilość':'Increase quantity',amount>=100)+step('compact-qty-down','mdi:chevron-down',pl?'Zmniejsz ilość':'Decrease quantity',amount<=1)+'</span>';
+      const remove=(this.cardShowRemove ?? this.settings.showRemove) ? '<button class="btn" type="button" data-do="compact-remove" data-key="'+uid+'" aria-label="'+this.t(16)+': '+name+'"'+(!uid?' disabled':'')+'>'+icon('mdi:trash-can-outline')+'</button>' : '';
+      return '<div class="sm-product-row" data-done="'+Boolean(item.done)+'">'+toggle+preview+label+'<div class="sm-product-buttons">'+(this.cardOptions?.show_quantity===false?'':quantity)+remove+'</div></div>';
+    };
+    const expanded=this.expandedShoppingLists.has(store);
+    const limit=4;
+    const hasLimit=this.cardSizePreset==='small'&&this.foldStyle==='standard';
+    let visible=0;
+    const rows=keys.map(key=>{
+      const group=groups.get(key);
+      if(!group?.length) return '';
+      const entries=hasLimit&&!expanded?group.slice(0,limit-visible):group;
+      if(!entries.length) return '';
+      visible+=entries.length;
+      const style=Object.hasOwn(SHOPPING_CATEGORY_ICONS,key)?key:'other';
+      return '<section><h2 class="sm-cat" data-category="'+style+'">'+icon(SHOPPING_CATEGORY_ICONS[style])+'<span>'+esc(this.shoppingCategoryLabel(key))+'</span></h2>'+entries.map(renderRow).join('')+'</section>';
+    }).join('');
+    const pl=this.language==='pl';
+    const moreLabel=expanded?(pl?'Pokaż mniej':'Show fewer'):(pl?'Pokaż wszystkie':'Show all')+' ('+pending.length+')';
+    const showMore=hasLimit&&pending.length>limit?'<button class="btn sm-rows-toggle" type="button" data-do="compact-show-all" data-key="list" aria-expanded="'+expanded+'">'+moreLabel+'</button>':'';
+    const previous=host.querySelector('#sm-compact-rows details');
+    if(previous) this.compactShowDone=previous.open;
+    const done=completed.map(item=>renderRow({item,...this.compactProduct(item.name,item.product,store)})).join('');
+    host.querySelector('#sm-shopping-count').textContent=pending.length;
+    const container=host.querySelector('#sm-compact-rows');
+    const active=this.shadowRoot.activeElement;
+    const focusTarget=focus || (active?.dataset.key && container.contains(active) ? [active.dataset.do,active.dataset.key] : null);
+    const ready=store || this.hasList;
+    const clear=!store && this.hasList && !this.listFailed && items.some(item=>item.uid)?'<div class="sm-main-clear"><button class="btn" type="button" data-do="compact-clear-main"'+(this.saving?' disabled':'')+'>'+icon('mdi:trash-can-outline')+copy.clearMain+'</button></div>':'';
+    container.innerHTML=(rows||'<p class="empty">'+(ready?(this.listFailed&&!store?this.t(48):copy.empty):this.listFailed?this.t(48):copy.load)+'</p>')+showMore+(done?'<details class="sm-completed"'+(this.compactShowDone?' open':'')+'><summary>'+copy.done+' ('+completed.length+')</summary>'+done+'</details>':'')+clear;
+    this.hydrateCompactPhotos(container);
+    if(focusTarget) {
+      const [action,key]=focusTarget;
+      const control=[...container.querySelectorAll('button[data-do]')].find(button=>button.dataset.do===action&&button.dataset.key===key);
+      (control?.checkVisibility?.()?control:host.querySelector('input[name=product]'))?.focus({preventScroll:true});
+    }
+    const status=host.querySelector('.sm-shopping-status');
+    status.replaceChildren();
+    if(this.compactNotice) status.textContent=this.compactNotice;
+    if(this.lastStoreRemoval?.store===store && store) status.append(this.button(copy.undo,'compact-undo'));
+    if(this.foldStyle!=='standard') {
+      if(this.foldStore!==store) this.foldPage=0;
+      this.foldStore=store;
+      this.foldItems=keys.flatMap(key=>(groups.get(key)||[]).map(entry=>({...entry,category:key})));
+      this.paintFoldPreview();
+      this.scheduleFoldRotation();
+    }
+  }
+  shoppingSuggestions(value) {
+    return strictShoppingSuggestions(value,this.language,this.products);
+  }
+  paintShoppingSuggestions(input) {
+    const list=this.main.querySelector('#sm-product-suggestions');
+    if(!list) return;
+    const suggestions=this.shoppingSuggestions(input.value);
+    list.innerHTML=suggestions.map(({name,product,category},index)=>{
+      const label=category || this.compactCategory(name,product);
+      return '<button type="button" id="sm-suggestion-'+index+'" role="option" aria-selected="false" tabindex="-1" data-do="compact-suggestion" data-key="'+esc(name)+'"><span>'+esc(name)+'</span>'+(label?'<small>'+esc(this.shoppingCategoryLabel(label))+'</small>':'')+'</button>';
+    }).join('');
+    input.removeAttribute('aria-activedescendant');
+    list.hidden=!suggestions.length;
+    input.setAttribute('aria-expanded',String(!list.hidden));
+  }
+  closeShoppingSuggestions(input) {
+    const list=this.main.querySelector('#sm-product-suggestions');
+    if(list) list.hidden=true;
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-expanded','false');
+  }
+  chooseShoppingSuggestion(name) {
+    const input=this.main.querySelector('#sm-product-input');
+    if(!input) return;
+    input.value=name;
+    input.form.dataset.selectedProduct=name;
+    input.form.dataset.quantity='1';
+    this.paintCompactDraftQuantity(input.form);
+    this.closeShoppingSuggestions(input);
+    input.focus({preventScroll:true});
+  }
+  paintCompactDraftQuantity(form) {
+    const controls=form.querySelector('.sm-add-qty');
+    const selected=form.dataset.selectedProduct;
+    controls.hidden=!selected || selected!==form.elements.product.value;
+    if(controls.hidden) { delete form.dataset.quantity; return; }
+    const quantity=Number(form.dataset.quantity || 1);
+    controls.querySelector('.sm-count').textContent='×'+quantity;
+    controls.querySelector('[data-do=compact-draft-qty-up]').disabled=quantity>=100;
+    controls.querySelector('[data-do=compact-draft-qty-down]').disabled=quantity<=1;
+  }
+  changeCompactDraftQuantity(step) {
+    if(this.saving||this.updatingStores) return;
+    const form=this.main.querySelector('#sm-quick-add');
+    if(!form?.dataset.selectedProduct||form.dataset.selectedProduct!==form.elements.product.value) return;
+    const quantity=Math.max(1,Math.min(100,Number(form.dataset.quantity || 1)+step));
+    form.dataset.quantity=String(quantity);
+    this.paintCompactDraftQuantity(form);
+  }
+  handleShoppingSuggestionKey(event) {
+    const input=event.target;
+    if(input.id!=='sm-product-input'||event.isComposing) return;
+    const list=this.main.querySelector('#sm-product-suggestions');
+    if(!list) return;
+    if(event.key==='Escape') {
+      if(!list.hidden) { event.preventDefault(); this.closeShoppingSuggestions(input); }
+      return;
+    }
+    if(list.hidden && event.key==='ArrowDown') this.paintShoppingSuggestions(input);
+    if(list.hidden) return;
+    const options=[...list.querySelectorAll('[role=option]')];
+    const current=options.findIndex(option=>option.getAttribute('aria-selected')==='true');
+    if(event.key==='Enter' && current>=0) {
+      event.preventDefault();
+      this.chooseShoppingSuggestion(options[current].dataset.key);
+      return;
+    }
+    if(event.key!=='ArrowDown' && event.key!=='ArrowUp') return;
+    event.preventDefault();
+    const next=event.key==='ArrowDown'?Math.min(current+1,options.length-1):Math.max(current-1,0);
+    options[current]?.setAttribute('aria-selected','false');
+    options[next].setAttribute('aria-selected','true');
+    input.setAttribute('aria-activedescendant',options[next].id);
+  }
+  openCompactMainClear() {
+    if(this.page!=='shopping'||this.compactStore()||this.dialog.open||!this.hasList||this.listFailed) return;
+    const snapshot=mainListClearSnapshot(this.items);
+    if(!matchMainListClearSnapshot(snapshot,this.items)) return;
+    const items=this.compactItems('');
+    const review=(label,rows)=>rows.length?'<section><h3>'+label+' ('+rows.length+')</h3><ul>'+rows.map(item=>{
+      const {product,packaged}=this.compactProduct(item.name);
+      const name=shoppingProductDisplayName(item.name,this.language,product,packaged);
+      return '<li><span>'+esc(name)+'</span><span>×'+esc(item.quantity || 1)+'</span></li>';
+    }).join('')+'</ul></section>':'';
+    const pending=this.language==='pl'?'Do kupienia':'Still to buy';
+    const copy=this.compactCopy;
+    this.dialog.removeAttribute('aria-label');
+    this.dialog.setAttribute('aria-labelledby','sm-clear-main-title');
+    this.dialog.innerHTML='<h2 id="sm-clear-main-title">'+copy.clearMain+'</h2><form id="sm-clear-main"><p>'+copy.clearDetails+'</p><p>'+copy.clearCount+' <strong>'+items.length+'</strong></p><div class="sm-clear-review" role="region" aria-label="'+copy.clearCount+'" tabindex="0">'+review(pending,items.filter(item=>!item.done))+review(copy.done,items.filter(item=>item.done))+'</div><p role="status"></p><div class="actions"><button class="btn" type="button" data-do="cancel" autofocus>'+copy.cancel+'</button><button class="btn primary" type="submit">'+copy.clearAll+'</button></div></form>';
+    this.dialog.querySelector('#sm-clear-main').dataset.items=JSON.stringify(snapshot);
+    this.dialog.showModal();
+  }
+  async clearCompactMain(form) {
+    if(this.page!=='shopping'||this.compactStore()||this.saving||!this._hass||!this.todoListId) return;
+    const entityId=this.todoListId;
+    const copy=this.compactCopy;
+    const status=form.querySelector('[role=status]');
+    const submit=form.querySelector('button[type=submit]');
+    const confirmed=JSON.parse(form.dataset.items);
+    this.saving=true;
+    submit.disabled=true;
+    status.textContent='';
+    try {
+      const response=await this._hass.callWS({type:'todo/item/list',entity_id:entityId});
+      if(!form.isConnected||!this.dialog.open||this.todoListId!==entityId) return;
+      const ids=matchMainListClearSnapshot(confirmed,response.items);
+      if(!ids) {
+        status.textContent=copy.clearChanged;
+        await this.refresh();
+        return;
+      }
+      await this._hass.callService('todo','remove_item',{entity_id:entityId,item:ids});
+      const removed=new Set(ids);
+      this.items=this.items.filter(item=>!removed.has(item.uid));
+      if(this.compactProgressBaselines) this.compactResetRound(entityId,[]);
+      this.compactUndoBought=null;
+      this.expandedShoppingLists.delete('');
+      this.compactNotice=copy.mainCleared;
+      this.dialog.close();
+      this.main.querySelector('#sm-product-input')?.focus({preventScroll:true});
+      await this.refresh();
+    } catch {
+      status.textContent=copy.clearFailed;
+      await this.refresh();
+    } finally {
+      this.saving=false;
+      submit.disabled=false;
+      this.paintCompactShopping();
+    }
+  }
+  openCompactListForm() {
+    if(this.dialog.open) return;
+    const copy=this.compactCopy;
+    this.dialog.removeAttribute('aria-label');
+    this.dialog.setAttribute('aria-labelledby','sm-new-list-title');
+    this.dialog.innerHTML='<h2 id="sm-new-list-title">'+copy.newList+'</h2><form id="sm-create-list"><label>'+copy.listName+'<input name="name" maxlength="200" required autofocus></label><p id="sm-create-list-status" role="status"></p><div class="actions">'+this.button(copy.cancel,'cancel')+'<button class="btn primary" type="submit">'+copy.newList+'</button></div></form>';
+    this.dialog.showModal();
+  }
+  async createCompactList(form) {
+    const copy=this.compactCopy;
+    const name=form.elements.name.value.trim();
+    const status=form.querySelector('#sm-create-list-status');
+    if(!name) { form.elements.name.focus(); return; }
+    const previous=Object.values(this.storeLists?.stores || {}).filter(list=>list.custom===true);
+    if([copy.shared,...previous.map(list=>list.name)].some(label=>label.toLocaleLowerCase()===name.toLocaleLowerCase())) {
+      status.textContent=copy.listExists;
+      form.elements.name.focus();
+      return;
+    }
+    const submit=form.querySelector('button[type=submit]');
+    if(submit.disabled) return;
+    submit.disabled=true;
+    status.textContent='';
+    try {
+      const created=await this.updateStoreList('list_add',{name});
+      if(!created?.id) { status.textContent=copy.listFailed; return; }
+      if(!form.isConnected || !this.dialog.open || this.page!=='shopping') return;
+      this.selectedStore=created.id;
+      this.compactNotice='';
+      this.dialog.close();
+      this.paintCompactShopping();
+      this.main.querySelector('#store-filter')?.focus({preventScroll:true});
+    } finally {
+      submit.disabled=false;
+    }
+  }
+  openCompactListRemoval() {
+    const store=this.compactStore();
+    if(!store || this.dialog.open) return;
+    const copy=this.compactCopy;
+    const name=esc(this.storeLists.stores[store].name);
+    this.dialog.removeAttribute('aria-label');
+    this.dialog.setAttribute('aria-labelledby','sm-delete-list-title');
+    this.dialog.innerHTML='<h2 id="sm-delete-list-title">'+copy.deleteList+' · '+name+'</h2><form id="sm-remove-list" data-list="'+esc(store)+'"><p>'+copy.deleteDetails+'</p><p role="status"></p><div class="actions"><button class="btn" type="button" data-do="cancel" autofocus>'+copy.cancel+'</button><button class="btn primary" type="submit">'+copy.deleteList+'</button></div></form>';
+    this.dialog.showModal();
+  }
+  async removeCompactList(form) {
+    const store=form.dataset.list;
+    const submit=form.querySelector('button[type=submit]');
+    if(submit.disabled) return;
+    submit.disabled=true;
+    try {
+      if(!await this.updateStoreList('list_remove',{store})) {
+        form.querySelector('[role=status]').textContent=this.compactCopy.deleteFailed;
+        return;
+      }
+      this.expandedShoppingLists.delete(store);
+      if(this.selectedStore===store) this.selectedStore='';
+      if(form.isConnected) this.dialog.close();
+      this.paintCompactShopping();
+      this.main.querySelector('#store-filter')?.focus({preventScroll:true});
+    } finally {
+      submit.disabled=false;
+    }
+  }
+  async compactAdd(form) {
+    const input=form.elements.product;
+    const value=input.value.trim();
+    if(!value||this.saving||this.updatingStores||!this._hass) return;
+    this.closeShoppingSuggestions(input);
+    const parsed=this.parseItem({summary:value});
+    const name=parsed.name;
+    const quantity=form.dataset.selectedProduct===input.value ? Number(form.dataset.quantity || 1) : parsed.quantity || 1;
+    const store=this.compactStore();
+    const chosenShop=form.elements.shop.value;
+    const shop=!store&&this.cardOptions?.show_stores!==false&&['Lidl','Tesco'].includes(chosenShop)?chosenShop:'';
+    const {product,packaged}=this.compactProduct(name,undefined,store);
+    const category=this.compactCategory(name,product,packaged);
+    const submit=form.querySelector('[type=submit]');
+    submit.disabled=true;
+    this.compactNotice='';
+    try {
+      if(store) {
+        const ok=await this.updateStoreList('item_add',{store,name,product:product?.id || '',category,quantity:Math.min(quantity,100)});
+        if(!ok) throw new Error('Store item could not be added');
+      } else {
+        this.saving=true;
+        await this._hass.callService('shopmate','add_to_list',{product_name:String(product?.id || name).replaceAll(' - ',' – '),quantity:Math.min(quantity,100),shop});
+        await this.refresh();
+      }
+      const current=this.main.querySelector('#sm-quick-add input');
+      if(current && current.value.trim()===value) {
+        current.value='';
+        delete current.form.dataset.selectedProduct;
+        this.paintCompactDraftQuantity(current.form);
+        if(current.form.elements.shop.value===chosenShop) current.form.elements.shop.value='';
+      }
+      this.compactNotice=this.t(31);
+      current?.focus({preventScroll:true});
+    } catch { this.compactNotice=this.t(29); }
+    finally {
+      this.saving=false;
+      submit.disabled=false;
+      this.paintCompactShopping();
+      const status=this.main.querySelector('.sm-shopping-status');
+      if(status && this.compactNotice===this.t(31)) this.playAppearanceEffect(status);
+    }
+  }
+  async compactAction(action, key) {
+    if(action==='compact-suggestion') { this.chooseShoppingSuggestion(key); return; }
+    if(action==='compact-draft-qty-up'||action==='compact-draft-qty-down') {
+      this.changeCompactDraftQuantity(action==='compact-draft-qty-up'?1:-1);
+      return;
+    }
+    if(action==='compact-fold-open'||action==='compact-fold-close') { this.setFoldOpen(action==='compact-fold-open'); return; }
+    if(action==='compact-fold-pause') {
+      this.foldPaused=!this.foldPaused;
+      this.paintFoldPreview();
+      this.scheduleFoldRotation();
+      return;
+    }
+    if(action==='compact-new-list') { this.openCompactListForm(); return; }
+    if(action==='compact-delete-list') { this.openCompactListRemoval(); return; }
+    if(action==='compact-clear-main') { if(!this.saving) this.openCompactMainClear(); return; }
+    const store=this.compactStore();
+    if(action==='compact-show-all') {
+      if(this.expandedShoppingLists.has(store)) this.expandedShoppingLists.delete(store);
+      else this.expandedShoppingLists.add(store);
+      this.paintCompactShopping(['compact-show-all',key]);
+      return;
+    }
+    if(this.saving||this.updatingStores) return;
+    const shared=this.items.find(item=>item.uid===key);
+    const item=store ? this.storeLists.stores[store].items[key] : shared;
+    const copy=this.compactCopy;
+    if(action==='compact-progress-reset' && this.compactProgressBaselines) {
+      const scope=store?'store:'+store:this.todoListId;
+      this.compactResetRound(scope,this.compactItems(store).filter(item=>item.done));
+      this.paintCompactShopping();
+      this.main.querySelector('#sm-quick-add input')?.focus({preventScroll:true});
+      return;
+    }
+    if(action==='compact-progress-undo' && !store && this.compactUndoBought) {
+      const last=this.items.find(entry=>entry.uid===this.compactUndoBought&&entry.status==='completed');
+      if(last) {
+        await this.save('todo','update_item',{entity_id:this.todoListId,item:last.uid,status:'needs_action'});
+        if(this.items.some(entry=>entry.uid===last.uid&&entry.status!=='completed')) this.compactUndoBought=null;
+      }
+      this.paintCompactShopping();
+      return;
+    }
+    if(action==='compact-undo' && this.lastStoreRemoval?.store===store && store) {
+      if(await this.updateStoreList('restore',this.lastStoreRemoval)) { this.lastStoreRemoval=null; this.compactNotice=this.t(31); }
+      this.paintCompactShopping();
+      return;
+    }
+    if(action==='compact-catalogue' && this.compactStoreKey(store)) {
+      this.compactCatalogueStore=this.compactStoreKey(store);
+      this.page='products';
+      this.render();
+      const catalogue=this.main.querySelector('#packaged-products');
+      catalogue?.scrollIntoView({block:'start'});
+      catalogue?.querySelector('#pack-search')?.focus({preventScroll:true});
+      return;
+    }
+    if(!item) return;
+    if(action==='compact-preview') { this.openCompactPreview(store?item:this.parseItem(item),store); return; }
+    if(action==='compact-edit') {
+      if(store) this.openForm(copy.qty,this.field('name',35,item.name,true)+this.quantity(item.quantity)+this.field('variant',19,item.variant || ''),{action:'store-edit',store,item:key});
+      else this.openEdit(item);
+      return;
+    }
+    if((action==='compact-qty-up'||action==='compact-qty-down')&&!store) {
+      if(item.status==='completed') return;
+      const info=this.parseItem(item);
+      const amount=info.quantity || 1;
+      const delta=action==='compact-qty-up'?1:-1;
+      if((delta<0&&amount<=1)||(delta>0&&amount>=100)) return;
+      await this.save('todo','update_item',{entity_id:this.todoListId,item:key,rename:this.compactQuantityName(info,amount+delta)});
+      return;
+    }
+    if(action==='compact-remove') {
+      if(!(this.cardShowRemove ?? this.settings.showRemove)) return;
+      this.openForm(this.t(16),'<p>'+esc(store?item.name:this.parseItem(item).name)+'</p>',store?{action:'store-remove',store,item:key}:{action:'remove',item},this.t(16));
+      return;
+    }
+    if(action==='compact-check') {
+      if(store) {
+        if(item.bought) return;
+        if(!await this.updateStoreList('bought',{store,item:key})) this.compactNotice=this.t(29);
+      } else {
+        const checking=item.status!=='completed';
+        if(checking) this.compactUndoBought=key;
+        await this.save('todo','update_item',{entity_id:this.todoListId,item:key,status:checking?'completed':'needs_action'});
+      }
+      this.paintCompactShopping();
+      this.playAppearanceEffect(this.main.querySelector('#sm-shopping-count'));
+    }
+  }
+
   get storeCopy() {
     return this.language === 'pl' ? {
       title:'Listy sklep\u00f3w', all:'Wszystkie sklepy', default:'Domy\u015blny sklep', legacy:'Wsp\u00f3lna lista Home Assistant',
@@ -1159,8 +2788,10 @@ class ShopMateAppCard extends HTMLElement {
     link.type = 'button';
     link.className = 'btn';
     link.textContent = pl ? 'Przejdź do listy' : 'Open shopping list';
-    link.addEventListener('click',()=>{notice.remove();this.selectedStore=storeId;this.page='shopping';this.render()});
-    notice.append(message,document.createTextNode(' '),link);
+    const custom=!storeId || this.storeLists?.stores?.[storeId]?.custom===true;
+    link.addEventListener('click',()=>{notice.remove();this.selectedStore=storeId;this.page=custom?'shopping':'stores';this.render()});
+    notice.append(message);
+    if(custom || this.cardTabs.includes('stores')) notice.append(document.createTextNode(' '),link);
     this.root.querySelector('header').after(notice);
     this.playAppearanceEffect(notice);
     setTimeout(()=>notice.remove(),10000);
@@ -1174,11 +2805,11 @@ class ShopMateAppCard extends HTMLElement {
       this.notifyRelatedChange('stores');
       this.storeNotice = action === 'move' ? this.storeCopy.moved : this.storeCopy.saved;
       this.renderStoreResults();
-      if (action === 'item_add') {
+      if (action === 'item_add' && !this.main.querySelector('.sm-compact form :disabled')) {
         const selected = this.dialog.querySelector('select[name=list]')?.selectedOptions[0];
         this.showPurchaseConfirmation(selected?.value === data.store ? selected.textContent : this.storeLists.stores[data.store]?.name, data.store);
       }
-      return true;
+      return response;
     } catch {
       this.storeNotice = this.storeCopy.failed;
       this.renderStoreResults();
@@ -1239,7 +2870,7 @@ class ShopMateAppCard extends HTMLElement {
   }
   renderStoreResults() {
     const area = this.main.querySelector('#store-panel');
-    if (!area) return;
+    if (!area) { this.paintCompactShopping(); return; }
     const copy = this.storeCopy;
     const state = this.storeLists;
     const status = area.querySelector('#store-status');
@@ -1492,6 +3123,8 @@ class ShopMateAppCard extends HTMLElement {
       return select;
     };
     const shopFilter = filter(pl ? 'Wszystkie sklepy' : 'All Stores', {tesco:'Tesco', aldi:'Aldi UK', lidl:'Lidl UK'});
+    shopFilter.value=this.compactCatalogueStore || '';
+    this.compactCatalogueStore='';
     const categoryFilter = filter(pl ? 'Wszystkie kategorie' : 'All categories', categoryLabels);
     lookup.addEventListener('submit', () => {
       shopFilter.value = '';
@@ -1513,7 +3146,7 @@ class ShopMateAppCard extends HTMLElement {
       });
       grid.innerHTML = entries.map(product => {
         const title = product.names?.[this.language] || product.name;
-        const photo = this.settings.photos && product.image ? '<img alt="'+esc(title)+'" data-image="'+esc(product.image)+'" decoding="async">' : '';
+        const photo = this.cardPhotos && product.image ? '<img alt="'+esc(title)+'" data-image="'+esc(product.image)+'" decoding="async">' : '';
         const source = product.source === 'open_food_facts' ? '<a href="https://world.openfoodfacts.org/product/'+esc(product.ean)+'" target="_blank" rel="noopener noreferrer">Open Food Facts</a>' : '';
         return '<article class="tile"><div class="art">'+icon('mdi:barcode')+photo+'</div><div class="body"><h3>'+esc(title)+'</h3><small>'+esc([product.brand,product.quantity,product.ean].filter(Boolean).join(' \u00b7 '))+'</small>'+source+this.button(this.t(13),'add-package',product.ean,true)+this.button(this.invText.add,'stock-package',product.ean)+'</div></article>';
       }).join('');
@@ -1583,7 +3216,7 @@ class ShopMateAppCard extends HTMLElement {
         observer.observe(photo);
       }
     };
-    const refresh = async () => { products = await request('list'); render(); };
+    const refresh = async () => { products = await request('list'); this.compactPackages=array(products); render(); };
     search.addEventListener('input',render);
     lookup.addEventListener('submit',async event => {
       event.stopPropagation(); event.preventDefault();
@@ -1649,33 +3282,41 @@ class ShopMateAppCard extends HTMLElement {
     const wasSearching = active?.id === 'search';
     const selection = wasSearching ? [active.selectionStart,active.selectionEnd] : null;
     this.root.lang = this.language;
-    const dark = this.settings.theme === 'dark' || (this.settings.theme === 'auto' && this._hass?.themes?.darkMode);
+    const theme=this.cardOptions?.theme || this.settings.theme;
+    const dark = theme === 'dark' || (theme === 'auto' && this._hass?.themes?.darkMode);
     this.root.classList.toggle('dark',Boolean(dark));
     this.root.classList.toggle('large',this.settings.size === 'large');
-    const help = this.language === 'pl' ? 'Jak to działa?' : 'How does it work?';
-    const header = this.root.querySelector('header');
-    const search = this.t(11);
-    header.innerHTML = '<strong class="sm-brand">'+icon('mdi:cart-outline')+esc(this.title || 'ShopMate')+'</strong>'+
-      '<form class="sm-header-search" role="search">'+icon('mdi:magnify')+'<input type="search" aria-label="'+esc(search)+'" placeholder="'+esc(search)+'" value="'+esc(this.query)+'"></form>'+
-      '<div class="actions">'+this.button(help,'help')+this.button(this.t(30),'refresh')+'</div>';
-    const searchForm = header.querySelector('form');
-    searchForm.addEventListener('submit', event => {
-      event.preventDefault();
-      event.stopPropagation();
+    const header=this.root.querySelector('header');
+    const search=this.t(11);
+    const tabs=this.cardTabs;
+    const canSearch=tabs.includes('products');
+    header.innerHTML='<strong class="sm-brand">'+icon('mdi:cart-outline')+esc(this.title || 'ShopMate')+'</strong>'+
+      (canSearch?'<form class="sm-header-search" role="search">'+icon('mdi:magnify')+'<input type="search" aria-label="'+esc(search)+'" placeholder="'+esc(search)+'" value="'+esc(this.query)+'"></form>':'')+
+      '<div class="actions">'+this.button(this.t(30),'refresh')+'</div>';
+    const searchForm=header.querySelector('form');
+    searchForm?.addEventListener('submit',event=>{
+      event.preventDefault();event.stopPropagation();
       this.query=searchForm.querySelector('input').value;
-      this.page='products';
-      this.scannerContext=false;
-      this.render();
+      this.page='products';this.scannerContext=false;this.render();
       this.main.querySelector('#search')?.focus();
     });
-    this.root.querySelector('nav').setAttribute('aria-label', 'ShopMate');
-    this.root.querySelector('nav').innerHTML = PAGES.map((p,i) => '<button type="button" data-do="navigate" data-key="'+p+'"'+(p === this.page?' aria-current="page"':'')+'>'+icon(ICONS[i])+'<span>'+({shopping:this.learnText('Lista','List'),products:this.learnText('Katalog','Catalogue'),inventory:this.learnText('Spiżarnia','Pantry'),wallet:this.learnText('Karty lojalnościowe','Loyalty cards'),recipes:this.learnText('Przepisy','Recipes'),smart:this.learnText('Historia','History')}[p] || this.t(i))+'</span></button>').join('');
-    const nav = this.root.querySelector('nav');
-    nav.insertAdjacentHTML('beforeend', '<button type="button" class="btn" data-do="navigate" data-key="more">'+icon('mdi:dots-horizontal')+'<span>'+this.learnText('Więcej','More')+'</span></button>');
-    nav.lastElementChild.classList.add('sm-more');
-    if (this.page === 'more' || !['home', 'shopping', 'products'].includes(this.page)) {
-      nav.lastElementChild.setAttribute('aria-current', 'page');
-    }
+    const nav=this.navigation;
+    this.root.dataset.cardSize=this.cardSizePreset;
+    this.root.dataset.foldStyle=this.foldStyle;
+    const foldColor=this.cardOptions?.fold_color;
+    this.root.dataset.foldColor=Object.hasOwn(SM_FOLD_COLORS,foldColor)?foldColor:'category';
+    if(this.page==='shopping'&&this.foldStyle!=='standard') header.insertAdjacentHTML('beforeend',this.foldHeaderControls());
+    if(this.cardSizePreset==='small') header.append(nav);
+    else header.after(nav);
+    nav.setAttribute('aria-label','ShopMate');
+    nav.dataset.compactNav='';
+    nav.hidden=tabs.length===1;
+    nav.style.setProperty('--sm-nav-cols',String(Math.min(tabs.length,4)));
+    this.root.dataset.onlyShopping=String(tabs.length===1);
+    nav.innerHTML=tabs.map(page=>{
+      const label=SM_TAB_LABELS[page][this.language==='pl'?0:1];
+      return '<button type="button" data-do="navigate" data-key="'+page+'"'+(page===this.page?' aria-current="page"':'')+'>'+icon(ICONS[PAGES.indexOf(page)])+'<span>'+label+'</span></button>';
+    }).join('');
     this.root.dataset.page = this.page;
     this.renderView();
     if (wasSearching) {
@@ -1686,12 +3327,18 @@ class ShopMateAppCard extends HTMLElement {
   }
   renderView() {
     const pl = this.language === 'pl';
+    const draft=this.main.querySelector('#sm-quick-add input');
+    const draftValue=draft?.value;
+    const draftShop=draft?.form.elements.shop.value;
+    const draftSelected=draft?.form.dataset.selectedProduct;
+    const draftQuantity=draft?.form.dataset.quantity;
+    const wasTyping=draft&&this.shadowRoot.activeElement===draft;
     const title = '<h1>'+(this.page==='more'?(pl?'Więcej':'More'):this.page==='inventory'?this.invText.title:this.page==='wallet'?this.walletText.title:this.page==='recipes'?(this.language==='pl'?'Przepisy':'Recipes'):this.t(PAGES.indexOf(this.page)))+'</h1>'+(this.layoutCopy[this.page]?'<p class="section-intro">'+esc(this.layoutCopy[this.page])+'</p>':'');
     let view;
     switch (this.page) {
       case 'more': {
-        const labels = pl ? ['Sklepy','Historia zakupów','Ustawienia','Spiżarnia','Karty lojalnościowe','Przepisy'] : ['Stores','Purchase history','Settings','Pantry','Loyalty cards','Recipes'];
-        const links = ['stores','smart','settings','inventory','wallet','recipes'];
+        const labels = pl ? ['Start','Katalog','Sklepy','Historia zakupów','Przepisy','Ustawienia'] : ['Home','Catalogue','Stores','Purchase history','Recipes','Settings'];
+        const links = ['home','products','stores','smart','recipes','settings'];
         view = title + '<div class="sm-shortcuts">' + links.map((page,index) => this.button(labels[index],'navigate',page)).join('') + this.button(this.layoutCopy.scan,'go-scanner') + '</div>';
         break;
       }
@@ -1705,8 +3352,8 @@ class ShopMateAppCard extends HTMLElement {
         view=title+'<section id="inventory-panel"></section>';
         break;
       case 'shopping': {
-        const completed = this.items.filter(item => item.status === 'completed');
-        view = title+'<div id="store-panel"></div><section id="sm-shared-list"><h2>'+this.storeCopy.legacy+'</h2><h2>'+this.t(6)+' \u00b7 '+this.pending.length+'</h2>'+this.shoppingGroups(this.pending)+'<h2>'+this.t(7)+' \u00b7 '+completed.length+'</h2>'+this.shoppingGroups(completed)+'</section>';
+        const full=this.compactShopping();
+        view=this.foldStyle==='standard'?full:this.foldPreviewMarkup()+'<div id="sm-full-shopping" class="sm-full-shopping">'+full+'</div>';
         break;
       }
       case 'products':
@@ -1724,7 +3371,7 @@ class ShopMateAppCard extends HTMLElement {
         view = title+'<div class="settings">'+this.select('language',this.t(23),[{id:'en',name:'English'},{id:'pl',name:'Polski'}],this.language)+
           this.select('theme',this.t(24),['auto','light','dark'].map((id,i)=>({id,name:this.t(25+i)})),this.settings.theme)+
           this.select('size',this.t(36),[{id:'compact',name:this.t(37)},{id:'large',name:this.t(38)}],this.settings.size)+
-          '<label><span><input type="checkbox" name="photos"'+(this.settings.photos?' checked':'')+'> '+this.t(33)+'</span></label><label>'+esc(this.layoutCopy.preferences)+'<select id="settings-default-store">'+this.storeOptions(this.storeCopy.legacy,this.storeLists?.default)+'</select></label></div>'+this.homeLayoutSettings()+this.categorySettings()+this.renderAcademy();
+          '<label><span><input type="checkbox" name="photos"'+(this.settings.photos?' checked':'')+'> '+this.t(33)+'</span></label><label><span><input type="checkbox" name="showRemove"'+(this.settings.showRemove?' checked':'')+'> '+(pl?'Pokaż przyciski usuwania':'Show remove buttons')+'</span></label><label>'+esc(this.layoutCopy.preferences)+'<select id="settings-default-store">'+this.storeOptions(this.storeCopy.legacy,this.storeLists?.default)+'</select></label></div>'+this.homeLayoutSettings()+this.categorySettings()+this.renderAcademy();
         break;
       default:
         view=this.renderHomeOverview(title);
@@ -1732,6 +3379,20 @@ class ShopMateAppCard extends HTMLElement {
     const missing = !this.sensor || ['unavailable','unknown'].includes(this.sensor.state);
     this.stopEANCamera();
     this.main.innerHTML = (missing ? '<p class="notice">'+this.t(32)+'</p>' : '')+'<div class="view">'+view+'</div><p id="status" class="notice busy" role="status"></p>';
+    this.syncFoldView();
+    if(this.page==='shopping') {
+      const input=this.main.querySelector('#sm-quick-add input');
+      if(draftValue!=null) input.value=draftValue;
+      if(draftShop!=null) input.form.elements.shop.value=draftShop;
+      if(draftSelected && draftSelected===input.value) {
+        input.form.dataset.selectedProduct=draftSelected;
+        input.form.dataset.quantity=draftQuantity || '1';
+        this.paintCompactDraftQuantity(input.form);
+      }
+      if(wasTyping) input.focus({preventScroll:true});
+      this.paintCompactShopping();
+      void this.loadCompactPackages();
+    }
     this.renderCatalogue();
     this.renderPackages();
     this.renderStorePanel();
@@ -1744,7 +3405,7 @@ class ShopMateAppCard extends HTMLElement {
     this.highlightLesson();
   }
   applyAppearance() {
-    const saved = this.settings.appearance || {};
+    const saved = this.cardAppearance;
     const palette = ['purple','blue','green','rose','graphite','black'].includes(saved.palette) ? saved.palette : 'green';
     this.root.dataset.palette = palette;
     this.root.dataset.density = saved.density || 'comfortable';
@@ -1779,7 +3440,7 @@ class ShopMateAppCard extends HTMLElement {
       this.shadowRoot.append(style);
     }
     const nav = this.root.querySelector('nav');
-    if (!nav.querySelector('.mobile-search')) {
+    if (this.cardTabs.includes('products')&&!nav.querySelector('.mobile-search')) {
       const search = document.createElement('button');
       search.type = 'button';
       search.className = 'mobile-search';
@@ -1834,7 +3495,7 @@ class ShopMateAppCard extends HTMLElement {
   }
   playAppearanceEffect(target) {
     this.appearanceAnimation?.cancel();
-    const effect = this.settings.appearance?.effect || 'fade';
+    const effect = this.cardAppearance.effect || 'fade';
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const frames = {fade:[{opacity:.28},{opacity:1}],slide:[{transform:'translateX(-16px)'},{transform:'none'}],pulse:[{transform:'scale(1)'},{transform:'scale(.95)'},{transform:'scale(1)'}]};
     if (frames[effect]) this.appearanceAnimation = target?.animate?.(frames[effect],{duration:540,easing:'ease-out'});
@@ -1862,11 +3523,15 @@ class ShopMateAppCard extends HTMLElement {
     })();
     this.showStatus();
     try { await this.loading; } finally { this.loading = null; }
-    if (['home','shopping'].includes(this.page)) this.renderView();
-    else this.showStatus();
+    if(this.page==='shopping') this.paintCompactShopping();
+    else if(this.page==='home') this.renderView();
+    this.showStatus();
     this.renderInventoryItems();
   }
   change(input) {
+    if(input.id==='store-filter' && input.closest('.sm-compact')) {
+      this.selectedStore=input.value;this.compactNotice='';this.paintCompactShopping();return;
+    }
     if(input.dataset.home==='visible'){this.updateHomeLayout('visible',input.dataset.key,input.checked);return;}
     if(input.id==='settings-default-store'){void this.updateStoreList('default',{store:input.value}).then(()=>this.renderView());return;}
     if (input.id === 'category') { this.category = input.value; this.renderCatalogue(); return; }
@@ -1904,7 +3569,7 @@ class ShopMateAppCard extends HTMLElement {
       local = JSON.parse(localStorage.getItem(this.profileKey(user)) || 'null');
       legacy = this.profileLoadedUser ? null : JSON.parse(localStorage.getItem('shopmate-app-card') || 'null');
     } catch {}
-    const defaults = {language:'en',theme:'auto',photos:true,size:'compact',categoryOrder:[],homeOrder:[],homeHidden:[]};
+    const defaults = {language:'en',theme:'auto',photos:true,showRemove:true,size:'compact',categoryOrder:[],homeOrder:[],homeHidden:[]};
     let profile, online = false;
     try {
       ({value:profile} = await this._hass.callWS({type:'frontend/get_user_data', key:'shopmate-app-profile'}));
@@ -2058,6 +3723,7 @@ class ShopMateAppCard extends HTMLElement {
     const button = event.target.closest('button[data-do]');
     if (!button) return;
     const {do:action,key} = button.dataset;
+    if(action.startsWith('compact-')) { await this.compactAction(action,key); return; }
     if (action==='help' || action==='academy-lesson') {
       const lesson = key || (this.page === 'products' && this.scannerContext ? 'scanner' : this.page);
       this.startLesson(lesson);
@@ -2089,6 +3755,8 @@ class ShopMateAppCard extends HTMLElement {
       return;
     }
     if (action==='go-scanner') {
+      if(this.dialog.open) this.dialog.close();
+      this.compactCatalogueStore='';
       this.scannerContext=true;
       this.page='products'; this.render();
       const scanner=this.main.querySelector('#start-ean'); scanner?.scrollIntoView({block:'nearest'}); scanner?.focus(); return;
@@ -2149,11 +3817,15 @@ class ShopMateAppCard extends HTMLElement {
   field(name,index,value,required = false) { return '<label>'+this.t(index)+'<input name="'+name+'" value="'+esc(value)+'"'+(required?' required':'')+'></label>'; }
   openEdit(item) {
     const info = this.parseItem(item);
-    const fields = this.field('name',35,info.name,true)+(info.quantity ? this.quantity(info.quantity)+this.field('variant',19,info.variant,true)+this.field('shop',20,info.shop)+this.field('priority',21,info.priority) : '');
+    const fields=this.field('name',35,info.name,true)+this.quantity(info.quantity || 1)+(info.format==='legacy'?this.field('variant',19,info.variant,true)+this.field('shop',20,info.shop)+this.field('priority',21,info.priority):'');
     this.openForm(this.t(15),fields,{action:'edit',item});
   }
   async submit(event) {
     event.preventDefault();
+    if(event.target.id==='sm-clear-main') { await this.clearCompactMain(event.target); return; }
+    if(event.target.id==='sm-remove-list') { await this.removeCompactList(event.target); return; }
+    if(event.target.id==='sm-create-list') { await this.createCompactList(event.target); return; }
+    if(event.target.id==='sm-quick-add') { await this.compactAdd(event.target); return; }
     if (this.saving || !this.formAction) return;
     const fields = new FormData(event.target);
     const {action,product,item,store,known} = this.formAction;
@@ -2165,7 +3837,7 @@ class ShopMateAppCard extends HTMLElement {
       const variant=fields.get('variant').trim();
       const quantity=Number(fields.get('quantity'));
       if(list) {
-        if(await this.updateStoreList('item_add',{store:list,name,quantity,variant,product:known?.id || 'ean:'+product.ean,category:known?.category || ''})) this.dialog.close();
+        if(await this.updateStoreList('item_add',{store:list,name,quantity,variant,product:'ean:'+product.ean,category:known?.category || ''})) this.dialog.close();
         else this.dialog.querySelector('#form-status').textContent=this.t(29);
       } else await this.save('shopmate','add_to_list',{product_name:name.replaceAll(' - ',' \u2013 '),variant:variant.replaceAll(' - ',' \u2013 '),quantity});
       return;
@@ -2182,7 +3854,7 @@ class ShopMateAppCard extends HTMLElement {
       }
       return;
     }
-    if (action === 'store-remove') { if (await this.updateStoreList('remove',{store,item})) { this.lastStoreRemoval = {store,item}; this.dialog.close(); this.renderStoreResults(); } return; }
+    if (action === 'store-remove') { if (await this.updateStoreList('remove',{store,item})) { this.lastStoreRemoval = {store,item}; this.compactNotice=this.compactCopy.removed;this.dialog.close(); this.renderStoreResults(); } return; }
     if (action === 'add') {
       const selection = fields.get('list');
       if (selection) {
@@ -2195,8 +3867,8 @@ class ShopMateAppCard extends HTMLElement {
     if (action === 'remove') { await this.save('todo','remove_item',{entity_id:this.todoListId,item:item.uid}); return; }
     const name = fields.get('name').trim();
     if (!name) { this.dialog.querySelector('#form-status').textContent = this.t(29); return; }
-    const rename = fields.has('quantity') ? [name,fields.get('quantity')+' x '+fields.get('variant').trim(),fields.get('shop').trim(),fields.get('priority').trim()].join(' - ') : name;
-    if (fields.has('quantity') && [name,fields.get('variant'),fields.get('shop'),fields.get('priority')].some(value => value.includes(' - '))) {
+    const rename=fields.has('variant') ? [name,fields.get('quantity')+' x '+fields.get('variant').trim(),fields.get('shop').trim(),fields.get('priority').trim()].join(' - ') : name+' × '+fields.get('quantity');
+    if (fields.has('variant') && [name,fields.get('variant'),fields.get('shop'),fields.get('priority')].some(value => value.includes(' - '))) {
       this.dialog.querySelector('#form-status').textContent = this.language === 'pl' ? 'Usu\u0144 separator \u201e - \u201d z p\u00f3l.' : 'Remove the \u201c - \u201d separator from the fields.';
       return;
     }
@@ -2225,6 +3897,7 @@ class ShopMateAppCard extends HTMLElement {
   }
 }
 
+if (!customElements.get('shopmate-app-card-editor')) customElements.define('shopmate-app-card-editor',ShopMateCardEditor);
 if (!customElements.get(TAG)) customElements.define(TAG,ShopMateAppCard);
 window.customCards ||= [];
 if (!window.customCards.some(card => card.type === TAG)) {

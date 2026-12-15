@@ -86,7 +86,11 @@ const states = await waitFor('ShopMate shared list', async () => {
   const all = await json('/api/states');
   return all.find(state => state.attributes.shopmate_shared === true);
 });
-await request('/shopmate_panel/shopmate-app-card.js?v=0.1.0-beta.1');
+const card = await (await request('/shopmate_panel/shopmate-app-card.js')).text();
+if (phase !== 'previous') {
+  assert.match(card, /shopmate-app-card-editor/);
+  assert.match(card, /data-shopping-folded/);
+}
 await request('/shopmate_panel/recipes-ui.js?v=3');
 if (firstBoot) {
   await json('/api/services/shopmate/add_to_list', {product_name:name, quantity:2});
