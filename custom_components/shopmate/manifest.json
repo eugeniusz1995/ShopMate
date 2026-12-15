@@ -1,6 +1,6 @@
 {
   "domain": "shopmate",
-  "name": "ShopMate",
+  "name": "ShopMate by NeroHa",
   "after_dependencies": [
     "shopping_list"
   ],
@@ -22,5 +22,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/eugeniusz1995/ShopMate/issues",
   "requirements": [],
-  "version": "0.1.0-beta.2"
+  "version": "0.1.0-beta.3"
 }
