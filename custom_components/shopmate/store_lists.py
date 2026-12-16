@@ -8,8 +8,11 @@ from homeassistant.components import websocket_api
 from homeassistant.helpers.storage import Store
 import voluptuous as vol
 
+from .shopping_items import MAX_QUANTITY, shopping_context, shopping_name_keys
+from .translations import normalize_name
+
 _KEY = "shopmate_store_lists"
-_ACTIONS = ("store_add", "list_add", "list_remove", "default", "item_add", "item_edit", "move", "remove", "restore", "bought")
+_ACTIONS = ("store_add", "list_add", "list_remove", "default", "item_add", "item_edit", "item_quantity", "move", "remove", "restore", "bought")
 _LIMITS = {"store": 64, "item": 64, "name": 200, "product": 200,
            "variant": 200, "priority": 64, "category": 100, "quantity": 100}
 
@@ -33,7 +36,7 @@ def text(data, key, required=False):
 
 def item_quantity(data, default=None):
     quantity = data.get("quantity", default)
-    if type(quantity) is not int or not 1 <= quantity <= 100:
+    if type(quantity) is not int or not 1 <= quantity <= MAX_QUANTITY:
         raise ValueError("Quantity must be between 1 and 100")
     return quantity
 
@@ -76,10 +79,29 @@ def apply_action(state, action, data):
     items = stores[store_id]["items"]
     if action == "item_add":
         quantity = item_quantity(data, 1)
+        name = text(data, "name", True)
+        product = text(data, "product")
+        variant = text(data, "variant")
+        priority = text(data, "priority")
+        category = text(data, "category")
+        if data.get("merge") is True:
+            context = shopping_context(variant, "", priority)
+            names = shopping_name_keys(name, data.get("match_names"))
+            for item_id, item in items.items():
+                previous = item["quantity"]
+                if item["bought"] or not 0 < previous <= MAX_QUANTITY - quantity:
+                    continue
+                if product and item.get("product"):
+                    same_product = product == item["product"]
+                else:
+                    same_product = normalize_name(item["name"]) in names
+                if same_product and context == shopping_context(item.get("variant", ""), "", item.get("priority", "")):
+                    item["quantity"] += quantity
+                    return item_id
         item_id = uuid4().hex
-        items[item_id] = {"name": text(data, "name", True), "product": text(data, "product"),
-                          "variant": text(data, "variant"), "priority": text(data, "priority"),
-                          "category": text(data, "category"), "quantity": quantity, "bought": False}
+        items[item_id] = {"name": name, "product": product,
+                          "variant": variant, "priority": priority,
+                          "category": category, "quantity": quantity, "bought": False}
         return item_id
     item_id = text(data, "item", True)
     if action == "restore":
@@ -93,6 +115,12 @@ def apply_action(state, action, data):
         raise ValueError("Item is no longer on this list")
     if action == "remove":
         state.setdefault("removed", {})[item_id] = {"store": store_id, "item": items.pop(item_id)}
+    elif action == "item_quantity":
+        item = items[item_id]
+        delta = data.get("delta")
+        if item["bought"] or type(delta) is not int or delta not in (-1, 1):
+            raise ValueError("Cannot adjust this item's quantity")
+        item["quantity"] = max(1, min(MAX_QUANTITY, item["quantity"] + delta))
     elif action == "item_edit":
         item = items[item_id]
         if item["bought"]:
