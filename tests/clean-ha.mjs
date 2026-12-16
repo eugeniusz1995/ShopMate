@@ -95,6 +95,19 @@ await request('/shopmate_panel/recipes-ui.js?v=3');
 if (firstBoot) {
   await json('/api/services/shopmate/add_to_list', {product_name:name, quantity:2});
 }
+if (phase === 'install') {
+  const product = 'ShopMate smoke Bread';
+  const add = quantity => json('/api/services/shopmate/add_to_list', {product_name:product, quantity, merge:true});
+  await add(1);
+  const original = (await listItems(states.entity_id)).find(item => item.summary.startsWith(product));
+  assert.ok(original?.uid);
+  await add(1);
+  const rows = (await listItems(states.entity_id)).filter(item => item.summary.startsWith(product));
+  assert.equal(rows.length, 1, 'Repeated additions must use the existing row');
+  assert.equal(rows[0].uid, original.uid);
+  assert.ok(rows[0].summary.startsWith(product + ' - 2 x '));
+  await json('/api/services/todo/remove_item', {entity_id:states.entity_id, item:original.uid});
+}
 if (phase === 'install' || phase === 'previous' || phase === 'replacement') {
   const row = (await listItems(states.entity_id)).find(item => item.summary.includes(name));
   assert.ok(row?.uid, 'Test item missing from the dedicated list');

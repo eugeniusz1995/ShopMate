@@ -308,7 +308,10 @@ const referenceStyle = `
  .sm-actions .sm-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  .app[data-page=home] .sm-home>.sm-hero{min-height:210px}
 }
-.sm-brand{display:flex;align-items:center;gap:8px}.sm-brand ha-icon{display:grid;place-items:center;margin:0;padding:7px;border-radius:12px;background:#e2f2df;--mdc-icon-size:23px;color:#16723c}
+.sm-brand{display:flex;align-items:center;gap:8px;min-inline-size:0;max-inline-size:100%}.sm-brand ha-icon{display:grid;place-items:center;margin:0;padding:7px;border-radius:12px;background:#e2f2df;--mdc-icon-size:23px;color:#16723c}
+.sm-brand-symbol{display:grid;place-items:center;flex:none}
+.sm-brand-name{min-inline-size:0;overflow-wrap:anywhere}
+.sm-brand-list-name{display:none}
 .sm-brand-icon{width:36px;height:36px;flex:none;object-fit:contain}
 .sm-brand-icon:not([hidden])+ha-icon{display:none}
 .sm-header-search{display:none;align-items:center;grid-template-columns:auto minmax(0,1fr);gap:8px;max-width:610px;flex:1;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0 9px;color:var(--muted)}
@@ -407,17 +410,17 @@ const compactShoppingStyle = `<style>
 .sm-compact .sm-cat{--sm-category-hue:220;--sm-category-saturation:14%;--sm-category-lightness:24%;--sm-category-ink:hsl(var(--sm-category-hue) var(--sm-category-saturation) var(--sm-category-lightness));display:flex;align-items:center;gap:5px;inline-size:fit-content;max-inline-size:100%;padding:2px 7px;margin:11px 0 3px;border-radius:7px;color:var(--sm-category-ink);background:color-mix(in srgb,var(--sm-category-ink) 10%,var(--surface));font-size:.8rem;font-weight:740;line-height:1.35;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
 .app.dark .sm-compact .sm-cat{--sm-category-lightness:80%}
 .sm-compact .sm-cat ha-icon{--mdc-icon-size:14px;flex:none}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=meat]{--sm-category-hue:350;--sm-category-saturation:65%}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=dairy]{--sm-category-hue:243;--sm-category-saturation:58%}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=vegetables]{--sm-category-hue:138;--sm-category-saturation:62%}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=bakery]{--sm-category-hue:31;--sm-category-saturation:75%}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=drinks]{--sm-category-hue:194;--sm-category-saturation:70%}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=seasonings]{--sm-category-hue:18;--sm-category-saturation:72%}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=pantry]{--sm-category-hue:53;--sm-category-saturation:75%}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=snacks]{--sm-category-hue:310;--sm-category-saturation:57%}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=frozen]{--sm-category-hue:213;--sm-category-saturation:73%}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=household]{--sm-category-hue:167;--sm-category-saturation:64%}
-:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=personal]{--sm-category-hue:276;--sm-category-saturation:55%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=meat]{--sm-category-hue:350;--sm-category-saturation:75%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=dairy]{--sm-category-hue:243;--sm-category-saturation:68%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=vegetables]{--sm-category-hue:138;--sm-category-saturation:72%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=bakery]{--sm-category-hue:31;--sm-category-saturation:85%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=drinks]{--sm-category-hue:194;--sm-category-saturation:80%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=seasonings]{--sm-category-hue:18;--sm-category-saturation:82%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=pantry]{--sm-category-hue:53;--sm-category-saturation:85%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=snacks]{--sm-category-hue:310;--sm-category-saturation:67%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=frozen]{--sm-category-hue:213;--sm-category-saturation:83%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=household]{--sm-category-hue:167;--sm-category-saturation:74%}
+:is(.sm-compact .sm-cat,.sm-fold-item)[data-category=personal]{--sm-category-hue:276;--sm-category-saturation:65%}
 .sm-compact .sm-product-row{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:3px 0;min-height:44px;border-bottom:1px solid var(--border)}
 .sm-compact .sm-product-row:last-child{border-bottom:0}
 .sm-compact .sm-product-toggle{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex:1;min-width:0;min-height:42px;background:transparent;border:1px solid transparent;color:inherit;text-align:start;padding:2px 0;cursor:pointer;font:inherit;border-radius:8px}
@@ -549,7 +552,7 @@ const compactShoppingStyle = `<style>
 .app.sm-redesign[data-card-size=standard]{max-inline-size:620px}
 .app.sm-redesign[data-card-size=small]{display:block;max-inline-size:420px;padding:0;border-radius:var(--ha-card-border-radius,15px)}
 .app.sm-redesign[data-card-size=small]>header{min-height:0;padding:7px 11px;gap:6px;flex-wrap:wrap}
-.app.sm-redesign[data-card-size=small]>header .sm-brand{font-size:1rem;overflow-wrap:anywhere}
+.app.sm-redesign[data-card-size=small]>header .sm-brand{font-size:1rem}
 .app.sm-redesign[data-card-size=small]>header nav{display:flex;flex:0 1 auto;flex-wrap:wrap;gap:3px;padding:0;margin:0;border:0;background:transparent}
 .app.sm-redesign[data-card-size=small]>header nav[hidden]{display:none}
 .app.sm-redesign[data-card-size=small]>header nav button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 8px;gap:4px;border-radius:8px;font-size:.8rem;white-space:normal}
@@ -566,7 +569,9 @@ const compactShoppingStyle = `<style>
 
 .app.sm-redesign[data-shopping-folded=true]{display:block;padding-bottom:0}
 .app.sm-redesign[data-shopping-folded=true]>header{min-height:0;padding:7px 11px;gap:6px}
-.app.sm-redesign[data-shopping-folded=true]>header .sm-brand{font-size:1rem;overflow-wrap:anywhere}
+.app.sm-redesign[data-shopping-folded=true]>header .sm-brand{font-size:1rem}
+.app[data-shopping-folded=true] .sm-brand-card-name{display:none}
+.app[data-shopping-folded=true] .sm-brand-list-name{display:block}
 .app.sm-redesign[data-shopping-folded=true]>header nav,.app.sm-redesign[data-shopping-folded=true]>nav,.app.sm-redesign[data-shopping-folded=true]>header .actions,.app.sm-redesign[data-shopping-folded=true]>main .busy{display:none}
 .app.sm-redesign[data-shopping-folded=true]>main{min-height:0;padding:7px 10px 9px}
 .app.sm-redesign[data-shopping-folded=true]>main>.view{animation:none}
@@ -583,15 +588,13 @@ const compactShoppingStyle = `<style>
 .app.dark[data-fold-color=purple]{--sm-fold-custom:#d8baff}
 .app.dark[data-fold-color=green]{--sm-fold-custom:#a6e4bc}
 .sm-fold-preview::before{content:'';position:absolute;inset:-8px 4% auto;block-size:1px;background:linear-gradient(90deg,transparent,var(--sm-fold-custom,var(--sm-fold-accent)),transparent);opacity:.5;pointer-events:none}
-.sm-fold-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 6px;min-inline-size:0}
-.sm-fold-list-name{flex:1 1 min(100%,80px);min-inline-size:0;overflow-wrap:anywhere;font-size:.76rem;font-weight:650;color:var(--muted)}
-.sm-fold-tools{display:flex;align-items:center;gap:3px;flex-wrap:wrap;max-inline-size:100%}
+.sm-fold-tools{display:flex;align-items:center;justify-content:flex-end;gap:3px;flex-wrap:wrap;min-inline-size:0}
 .app.sm-redesign .sm-fold-open{color:var(--sm-fold-custom,var(--sm-fold-accent));background:color-mix(in srgb,var(--sm-fold-custom,var(--sm-fold-accent)) 11%,var(--surface))}
 .sm-fold-header .btn ha-icon,.sm-fold-open ha-icon{--mdc-icon-size:15px}
 .sm-fold-items{list-style:none;display:grid;gap:4px;padding:0;margin:0;min-inline-size:0}
-.sm-fold-items[data-paged]{touch-action:pan-y pinch-zoom}
+.sm-fold-items[data-paged]{touch-action:pan-y pinch-zoom;overflow-anchor:none;overflow:clip;overflow-clip-margin:2px}
 .sm-fold-pager{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--muted);font-size:.74rem}
-.sm-fold-pager[hidden],.sm-fold-menu[hidden]{display:none}
+.sm-fold-pager[hidden],.sm-fold-pager button[hidden],.sm-fold-menu[hidden]{display:none}
 .sm-fold-pager button,.sm-fold-menu summary{display:grid;place-items:center;min-width:34px;min-height:32px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0;cursor:pointer}
 .sm-fold-pager button:disabled{opacity:.35;cursor:default}
 .sm-fold-pager button ha-icon,.sm-fold-menu summary ha-icon{--mdc-icon-size:16px}
@@ -600,7 +603,8 @@ const compactShoppingStyle = `<style>
 .sm-fold-menu summary::-webkit-details-marker{display:none}
 .sm-fold-menu button{position:absolute;z-index:2;inset-inline-end:0;top:calc(100% + 3px);inline-size:max-content;max-inline-size:65vw;background:var(--surface);box-shadow:var(--shadow)}
 @media(pointer:coarse){.sm-fold-pager button,.sm-fold-menu summary{min-width:40px;min-height:40px}}
-.app[data-fold-style=rows] .sm-fold-items[data-rotating-two]{--sm-fold-row-height:36px;grid-auto-rows:var(--sm-fold-row-height);min-block-size:calc(2 * var(--sm-fold-row-height) + 4px);align-content:start}
+.app[data-fold-style=rows] .sm-fold-items[data-paged]{--sm-fold-row-height:calc(var(--sm-fold-check-size) + 6px);grid-auto-rows:var(--sm-fold-row-height);align-content:start}
+.app[data-fold-style=rows] .sm-fold-items[data-rotating-two]{min-block-size:calc(2 * var(--sm-fold-row-height) + 4px)}
 .sm-fold-item{--sm-category-hue:220;--sm-category-saturation:14%;--sm-fold-ink:var(--sm-fold-custom,hsl(var(--sm-category-hue) var(--sm-category-saturation) 24%));--sm-fold-fill:color-mix(in srgb,var(--sm-fold-ink) 10%,var(--surface));display:flex;align-items:center;gap:5px;min-inline-size:0;padding:3px 5px;border-radius:8px;color:var(--sm-fold-ink);background:var(--sm-fold-fill);font-size:.79rem;font-weight:650}
 .app.dark .sm-fold-item{--sm-fold-ink:var(--sm-fold-custom,hsl(var(--sm-category-hue) var(--sm-category-saturation) 82%))}
 .app[data-fold-style=rows] .sm-fold-item{border-inline-start:3px solid color-mix(in srgb,var(--sm-fold-ink) 62%,var(--surface));background:linear-gradient(90deg,var(--sm-fold-fill),color-mix(in srgb,var(--sm-fold-fill) 30%,var(--surface)))}
@@ -611,18 +615,21 @@ const compactShoppingStyle = `<style>
 .sm-fold-quantity{font-size:.69rem;flex:none;white-space:nowrap}
 .sm-fold-product{min-inline-size:0;overflow-wrap:anywhere;flex:1}
 .sm-fold-items[data-rotating] .sm-fold-product{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sm-fold-check{height:30px;width:30px;flex:none;display:grid;place-items:center;border:0;border-radius:6px;color:inherit;background:transparent;cursor:pointer;padding:0}
+.sm-fold-items{--sm-fold-check-size:30px}
+.sm-fold-check{height:var(--sm-fold-check-size);width:var(--sm-fold-check-size);flex:none;display:grid;place-items:center;border:0;border-radius:6px;color:inherit;background:transparent;cursor:pointer;padding:0}
 .sm-fold-check span{width:15px;height:15px;border:1px solid currentColor;border-radius:4px}
 .sm-fold-check:hover span,.sm-fold-check:focus-visible span{background:color-mix(in srgb,currentColor 20%,transparent)}
 .sm-fold-empty,.sm-fold-message{margin:0;padding:2px 0;color:var(--muted);font-size:.79rem}
 .app[data-fold-style=tiles] .sm-fold-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.app[data-fold-style=tiles] .sm-fold-items:has(.sm-fold-item:only-child){grid-template-columns:minmax(0,1fr)}
+.app[data-fold-style=tiles] .sm-fold-items:not([data-rotating-two]):has(.sm-fold-item:only-child){grid-template-columns:minmax(0,1fr)}
 .app[data-fold-style=tiles] .sm-fold-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:start;padding:5px 6px;border:1px solid color-mix(in srgb,var(--sm-fold-ink) 23%,var(--surface));border-radius:10px;background:radial-gradient(ellipse at top left,var(--sm-fold-fill),var(--surface))}
+.app[data-fold-style=tiles] .sm-fold-items[data-paged] .sm-fold-item{grid-template-rows:25px auto;align-items:center}
+.app[data-fold-style=tiles] .sm-fold-items[data-paged][data-checks] .sm-fold-item{grid-template-rows:var(--sm-fold-check-size) auto}
 .app[data-fold-style=tiles] .sm-fold-icon{grid-column:1;grid-row:1;width:25px;height:25px;border-radius:7px;background:color-mix(in srgb,var(--sm-fold-ink) 11%,var(--surface))}
 .app[data-fold-style=tiles] .sm-fold-quantity{grid-column:2;grid-row:1;text-align:end}
 .app[data-fold-style=tiles] .sm-fold-check{grid-column:3;grid-row:1}
 .app[data-fold-style=tiles] .sm-fold-product{grid-column:1/-1;grid-row:2}
-@media(pointer:coarse){.sm-fold-check{width:42px;height:42px}.app[data-fold-style=rows] .sm-fold-items[data-rotating-two]{--sm-fold-row-height:48px}.app.sm-redesign .sm-fold-header .btn,.app.sm-redesign .sm-fold-preview .btn{min-height:38px}}
+@media(pointer:coarse){.sm-fold-items{--sm-fold-check-size:42px}.app.sm-redesign .sm-fold-header .btn,.app.sm-redesign .sm-fold-preview .btn{min-height:38px}}
 </style>`;
 
 
@@ -1006,6 +1013,12 @@ const SHOPPING_SUGGESTIONS=[
   {"pl":"Chleb na zakwasie","en":"Sourdough bread","category":"bakery","aliases":{"en":["sourdough loaf"]}}
 ];
 const SHOPPING_PRODUCTS_BY_NAME=new Map(SHOPPING_SUGGESTIONS.flatMap(entry=>['pl','en'].flatMap(locale=>[entry[locale],...(entry.aliases?.[locale] || [])].map(name=>[words(name).join(' '),entry]))));
+
+function shoppingMergeOptions(name) {
+  const known=SHOPPING_PRODUCTS_BY_NAME.get(words(name).join(' '));
+  const match_names=known?[known.pl,known.en,...array(known.aliases?.pl),...array(known.aliases?.en)]:[];
+  return {merge:true,match_names};
+}
 const SHOPPING_PACK_PRESETS=[
   {products:new Set(['Milk','Oat milk','Almond milk','Soya milk','Lactose-free milk','Whole milk','Skimmed milk']),sizes:['0.5 l','1 l','1.5 l','2 l'],preferred:'1 l'},
   {products:new Set(['Coca-Cola','Coca-Cola Zero','Fanta','Sprite','Pepsi','Pepsi Max']),sizes:['330 ml','500 ml','1 l','1.5 l','2 l'],preferred:'1 l'},
@@ -1375,6 +1388,7 @@ class ShopMateCardEditor extends HTMLElement {
       pick('fold_color',text('Kolor podglądu','Preview colour'),SM_FOLD_COLORS)+
       check('fold_quantity',text('Pokaż ilości w podglądzie','Show quantities in preview'),true)+
       check('fold_check',text('Odhaczanie w podglądzie','Check off products in preview'),true)+
+      check('fold_arrows',text('Pokaż strzałki przewijania','Show page arrows'),true)+
       (tabs.includes('wallet')?check('fold_cards',text('Skrót Karty w podglądzie','Cards shortcut in preview'),true):'')+
       check('fold_start_open',text('Otwieraj pełną listę na start','Start with full list open'),false)+
       check('fold_rotate',text('Zmieniaj produkty automatycznie','Rotate products automatically'),false)+
@@ -1430,6 +1444,11 @@ class ShopMateAppCard extends HTMLElement {
     });
     this.root.addEventListener('keydown',event=>this.handleShoppingSuggestionKey(event));
     this.root.addEventListener('keydown',event=>{
+      if(event.target.matches('.sm-fold-items[data-paged]')&&(event.key==='ArrowLeft'||event.key==='ArrowRight')) {
+        event.preventDefault();
+        this.changeFoldPage(event.key==='ArrowRight'?1:-1);
+        return;
+      }
       const controls=event.target.closest('.sm-row-quantity');
       if(event.key!=='Escape'||!controls||!this.compactQuantity) return;
       event.preventDefault();
@@ -2247,7 +2266,7 @@ class ShopMateAppCard extends HTMLElement {
       if(store) {
         if(await this.updateStoreList('item_add',{store,name:item.name,product:item.product,variant,quantity,category:this.findProduct(item.name)?.category || ''})) this.dialog.close();
         this.renderInventoryItems();
-      } else { await this.save('shopmate','add_to_list',{product_name:item.name.replaceAll(' - ',' \u2013 '),variant,quantity}); this.renderInventoryItems(); }
+      } else { await this.save('shopmate','add_to_list',{product_name:item.name.replaceAll(' - ',' \u2013 '),variant,quantity,...shoppingMergeOptions(item.name)}); this.renderInventoryItems(); }
       return;
     }
     const stateAction=action.slice(4);
@@ -2527,7 +2546,7 @@ class ShopMateAppCard extends HTMLElement {
       '<span class="sm-fold-page"></span>'+
       '<button type="button" data-do="compact-fold-next" aria-label="'+copy.next+'">'+icon('mdi:chevron-right')+'</button></div>';
     const menu='<details class="sm-fold-menu" hidden><summary aria-label="'+copy.options+'">'+icon('mdi:dots-horizontal')+'</summary><button class="btn sm-fold-pause" data-do="compact-fold-pause" type="button"></button></details>';
-    return '<section class="sm-fold-preview" aria-label="'+copy.preview+'" hidden><div class="sm-fold-bar"><span class="sm-fold-list-name"></span><div class="sm-fold-tools">'+menu+'<button class="btn sm-fold-open" type="button" data-do="compact-fold-open" aria-controls="sm-full-shopping" aria-expanded="false">'+copy.open+icon('mdi:chevron-down')+'</button></div></div><ul class="sm-fold-items" aria-label="'+copy.preview+'"></ul>'+navigation+'<p class="sm-fold-empty" hidden></p><p class="sm-fold-message" role="status" hidden></p></section>';
+    return '<section class="sm-fold-preview" aria-label="'+copy.preview+'" hidden><div class="sm-fold-tools">'+menu+'<button class="btn sm-fold-open" type="button" data-do="compact-fold-open" aria-controls="sm-full-shopping" aria-expanded="false">'+copy.open+icon('mdi:chevron-down')+'</button></div><ul class="sm-fold-items" aria-label="'+copy.preview+'"></ul>'+navigation+'<p class="sm-fold-empty" hidden></p><p class="sm-fold-message" role="status" hidden></p></section>';
   }
   syncFoldView() {
     const folded=this.foldShowsPreview;
@@ -2548,7 +2567,7 @@ class ShopMateAppCard extends HTMLElement {
     }
   }
   get foldPageCount() { return Math.ceil(this.foldItems.length/this.foldProductLimit); }
-  paintFoldPreview() {
+  paintFoldPreview(restoreFocus=true) {
     const preview=this.main.querySelector('.sm-fold-preview');
     if(!preview) return;
     const copy=this.foldCopy;
@@ -2558,18 +2577,26 @@ class ShopMateAppCard extends HTMLElement {
     const message=preview.querySelector('.sm-fold-message');
     const menu=preview.querySelector('.sm-fold-menu');
     const pager=preview.querySelector('.sm-fold-pager');
-    const selectedList=this.foldStore?this.storeLists?.stores?.[this.foldStore]?.name:shopCopy.shared;
-    preview.querySelector('.sm-fold-list-name').textContent=selectedList || shopCopy.shared;
+    const previous=pager.querySelector('[data-do=compact-fold-prev]');
+    const next=pager.querySelector('[data-do=compact-fold-next]');
+    const selectedList=this.storeLists?.stores?.[this.foldStore]?.name || shopCopy.shared;
+    const listName=this.root.querySelector('.sm-brand-list-name');
+    if(listName.textContent!==selectedList) listName.textContent=selectedList;
     this.foldPage=Math.min(this.foldPage,Math.max(0,this.foldPageCount-1));
     const paged=this.foldPageCount>1;
+    const showArrows=this.cardOptions?.fold_arrows!==false;
+    const showChecks=this.cardOptions?.fold_check!==false;
     menu.hidden=this.cardOptions?.fold_rotate!==true||!paged;
     if(menu.hidden) menu.open=false;
     menu.querySelector('.sm-fold-pause').textContent=this.foldPaused?copy.resume:copy.pause;
     pager.hidden=!paged;
     pager.querySelector('.sm-fold-page').textContent=(this.foldPage+1)+' / '+this.foldPageCount;
-    pager.querySelector('[data-do=compact-fold-prev]').disabled=this.foldPage===0;
-    pager.querySelector('[data-do=compact-fold-next]').disabled=this.foldPage>=this.foldPageCount-1;
+    previous.hidden=next.hidden=!showArrows;
+    previous.disabled=this.foldPage===0;
+    next.disabled=this.foldPage>=this.foldPageCount-1;
+    list.tabIndex=paged&&!showArrows?0:-1;
     list.toggleAttribute('data-paged',paged);
+    list.toggleAttribute('data-checks',showChecks&&this.foldItems.some(({item})=>item.uid));
     list.toggleAttribute('data-rotating',paged);
     list.toggleAttribute('data-rotating-two',paged&&this.foldProductLimit===2);
     const start=this.foldPage*this.foldProductLimit;
@@ -2583,7 +2610,7 @@ class ShopMateAppCard extends HTMLElement {
       const style=Object.hasOwn(SHOPPING_CATEGORY_ICONS,category)?category:'other';
       const name=esc(shoppingProductDisplayName(item.name,this.language,product,packaged));
       const quantity=this.cardOptions?.fold_quantity!==false?'<small class="sm-fold-quantity">×'+esc(item.quantity || 1)+'</small>':'';
-      const check=this.cardOptions?.fold_check!==false&&item.uid?'<button type="button" class="sm-fold-check" data-do="compact-check" data-key="'+esc(item.uid)+'" aria-label="'+shopCopy.check+': '+name+'"><span aria-hidden="true"></span></button>':'';
+      const check=showChecks&&item.uid?'<button type="button" class="sm-fold-check" data-do="compact-check" data-key="'+esc(item.uid)+'" aria-label="'+shopCopy.check+': '+name+'"><span aria-hidden="true"></span></button>':'';
       return '<li class="sm-fold-item" data-category="'+style+'"><span class="sm-fold-icon">'+icon(SHOPPING_CATEGORY_ICONS[style])+'</span>'+quantity+check+'<span class="sm-fold-product" title="'+name+'">'+name+'</span></li>';
     }).join('');
     if(list.dataset.markup===markup) return;
@@ -2591,7 +2618,7 @@ class ShopMateAppCard extends HTMLElement {
     const focusKey=active?.classList.contains('sm-fold-check')?active.dataset.key:undefined;
     list.innerHTML=markup;
     list.dataset.markup=markup;
-    if(focusKey&&this.foldShowsPreview) {
+    if(restoreFocus&&focusKey&&this.foldShowsPreview) {
       const checks=[...list.querySelectorAll('.sm-fold-check')];
       (checks.find(button=>button.dataset.key===focusKey)||checks[0]||preview.querySelector('.sm-fold-open')).focus({preventScroll:true});
     }
@@ -2604,14 +2631,14 @@ class ShopMateAppCard extends HTMLElement {
     const dy=event.clientY-start.y;
     if(Math.abs(dx)<36||Math.abs(dx)<Math.abs(dy)*1.4) return;
     this.foldSwipedUntil=performance.now()+350;
-    this.changeFoldPage(dx<0?1:-1);
+    this.changeFoldPage(dx<0?1:-1,false);
   }
-  changeFoldPage(direction) {
+  changeFoldPage(direction,restoreFocus=true) {
     if(!this.foldShowsPreview||this.foldPageCount<2) return;
     const page=Math.max(0,Math.min(this.foldPage+direction,this.foldPageCount-1));
     if(page===this.foldPage) return;
     this.foldPage=page;
-    this.paintFoldPreview();
+    this.paintFoldPreview(restoreFocus);
     const items=this.main.querySelector('.sm-fold-items');
     this.animateFoldItems([...items.children],direction);
     clearTimeout(this.foldTimer);
@@ -3080,19 +3107,16 @@ class ShopMateAppCard extends HTMLElement {
     const shop=!store&&showShoppingItemStore(this.cardOptions)&&shoppingItemStores(this.cardOptions).includes(chosenShop)?chosenShop:'';
     const {product,packaged}=this.compactProduct(name,undefined,store);
     const category=this.compactCategory(name,product,packaged);
-    const known=SHOPPING_PRODUCTS_BY_NAME.get(words(name).join(' '));
-    const match_names=known?[known.pl,known.en,...array(known.aliases?.pl),...array(known.aliases?.en)]:[];
-    const repeatedAdd={merge:true,match_names};
     const submit=form.querySelector('[type=submit]');
     submit.disabled=true;
     this.compactNotice='';
     try {
       if(store) {
-        const ok=await this.updateStoreList('item_add',{store,name,product:product?.id || '',category,quantity:Math.min(quantity,100),...pack,...repeatedAdd});
+        const ok=await this.updateStoreList('item_add',{store,name,product:product?.id || '',category,quantity:Math.min(quantity,100),...pack});
         if(!ok) throw new Error('Store item could not be added');
       } else {
         this.saving=true;
-        await this._hass.callService('shopmate','add_to_list',{product_name:String(product?.id || name).replaceAll(' - ',' – '),quantity:Math.min(quantity,100),shop,...pack,...repeatedAdd});
+        await this._hass.callService('shopmate','add_to_list',{product_name:String(product?.id || name).replaceAll(' - ',' – '),quantity:Math.min(quantity,100),shop,...pack,...shoppingMergeOptions(name)});
         await this.refresh();
       }
       const current=this.main.querySelector('#sm-quick-add input');
@@ -3209,15 +3233,28 @@ class ShopMateAppCard extends HTMLElement {
       return;
     }
     if(action==='compact-check') {
+      const wasFolded=this.foldShowsPreview;
+      let checked;
       if(store) {
         if(item.bought) return;
-        if(!await this.updateStoreList('bought',{store,item:key})) this.compactNotice=this.t(29);
+        checked=Boolean(await this.updateStoreList('bought',{store,item:key}));
+        if(!checked) this.compactNotice=this.t(29);
       } else {
         const checking=item.status!=='completed';
         if(checking) this.compactUndoBought=key;
-        await this.save('todo','update_item',{entity_id:this.todoListId,item:key,status:checking?'completed':'needs_action'});
+        const saved=await this.save('todo','update_item',{entity_id:this.todoListId,item:key,status:checking?'completed':'needs_action'});
+        checked=saved&&checking;
       }
       this.paintCompactShopping();
+      if(checked&&wasFolded&&this.foldShowsPreview&&this.foldStore===store&&this.foldAllowsMotion) {
+        this.foldBrandAnimation?.cancel();
+        this.foldBrandAnimation=this.root.querySelector('.sm-brand-symbol').animate([
+          {transform:'none'},
+          {transform:'scale(1.1) rotate(-7deg)',offset:.38},
+          {transform:'scale(1.04) rotate(4deg)',offset:.68},
+          {transform:'none'}
+        ],{duration:360,easing:'ease-out'});
+      }
       this.playAppearanceEffect(this.main.querySelector('#sm-shopping-count'));
     }
   }
@@ -3272,6 +3309,7 @@ class ShopMateAppCard extends HTMLElement {
   }
   async updateStoreList(action, data) {
     if (this.updatingStores) return false;
+    if (action==='item_add') data={...data,...shoppingMergeOptions(data.name)};
     this.updatingStores = true;
     try {
       const response = await this._hass.callWS({type:'shopmate/store_lists/update',action,data});
@@ -3768,7 +3806,7 @@ class ShopMateAppCard extends HTMLElement {
     const brandIcon=dark?'dark_icon':'icon';
     const brandImage=new URL('../shopmate_brand/'+brandIcon+'.png',import.meta.url);
     const retinaImage=new URL('../shopmate_brand/'+brandIcon+'@2x.png',import.meta.url);
-    header.innerHTML='<strong class="sm-brand"><img class="sm-brand-icon" src="'+esc(brandImage.href)+'" srcset="'+esc(retinaImage.href)+' 2x" alt="" width="36" height="36">'+icon('mdi:cart-outline')+esc(this.title || 'ShopMate')+'</strong>'+
+    header.innerHTML='<strong class="sm-brand"><span class="sm-brand-symbol" aria-hidden="true"><img class="sm-brand-icon" src="'+esc(brandImage.href)+'" srcset="'+esc(retinaImage.href)+' 2x" alt="" width="36" height="36">'+icon('mdi:cart-outline')+'</span><span class="sm-brand-name sm-brand-card-name">'+esc(this.title || 'ShopMate')+'</span><span class="sm-brand-name sm-brand-list-name"></span></strong>'+
       (canSearch?'<form class="sm-header-search" role="search">'+icon('mdi:magnify')+'<input type="search" aria-label="'+esc(search)+'" placeholder="'+esc(search)+'" value="'+esc(this.query)+'"></form>':'')+
       '<div class="actions">'+this.button(this.t(30),'refresh')+'</div>';
     const searchForm=header.querySelector('form');
@@ -4335,7 +4373,7 @@ class ShopMateAppCard extends HTMLElement {
       if(list) {
         if(await this.updateStoreList('item_add',{store:list,name,quantity,variant,product:'ean:'+product.ean,category:known?.category || ''})) this.dialog.close();
         else this.dialog.querySelector('#form-status').textContent=this.t(29);
-      } else await this.save('shopmate','add_to_list',{product_name:name.replaceAll(' - ',' \u2013 '),variant:variant.replaceAll(' - ',' \u2013 '),quantity});
+      } else await this.save('shopmate','add_to_list',{product_name:name.replaceAll(' - ',' \u2013 '),variant:variant.replaceAll(' - ',' \u2013 '),quantity,...shoppingMergeOptions(name)});
       return;
     }
     if (action === 'store-edit') {
@@ -4357,7 +4395,7 @@ class ShopMateAppCard extends HTMLElement {
         if (await this.updateStoreList('item_add',{store:selection,name:product.name,product:product.id,category:product.category || '',variant:fields.get('variant'),quantity:Number(fields.get('quantity')),priority:fields.get('priority')})) this.dialog.close();
         return;
       }
-      await this.save('shopmate','add_to_list',{product_name:product.id,variant:fields.get('variant'),quantity:Number(fields.get('quantity')),shop:fields.get('shop'),priority:fields.get('priority')});
+      await this.save('shopmate','add_to_list',{product_name:product.id,variant:fields.get('variant'),quantity:Number(fields.get('quantity')),shop:fields.get('shop'),priority:fields.get('priority'),...shoppingMergeOptions(product.name)});
       return;
     }
     if (action === 'remove') { await this.save('todo','remove_item',{entity_id:this.todoListId,item:item.uid}); return; }
@@ -4381,10 +4419,12 @@ class ShopMateAppCard extends HTMLElement {
       this.notice = 31;
       await this.refresh();
       if (domain === 'shopmate' && service === 'add_to_list') this.showPurchaseConfirmation();
+      return true;
     } catch {
       this.notice = 29;
       if (this.dialog.open) this.dialog.querySelector('#form-status').textContent = this.t(29);
       await this.refresh();
+      return false;
     } finally {
       this.saving = false;
       if (submit) submit.disabled = false;

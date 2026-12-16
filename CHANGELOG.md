@@ -1,3 +1,12 @@
+# 0.1.0-beta.7
+
+- Keep the collapsed card at a stable height when swiping between product pages.
+- Hide the preview arrows in the card editor while keeping swipe and keyboard navigation.
+- Wrap long card titles and active list names on narrow dashboard cards.
+- Show the selected list name next to the ShopMate icon on a collapsed card. The icon briefly moves when a product is checked off.
+- Increase the quantity of an existing item when the same product is added from the catalogue or pantry. Load the current card version in the ShopMate sidebar.
+- Make product category colours more vivid in the full list and collapsed preview.
+
 # 0.1.0-beta.6
 
 - Swipe through products or use the page controls on a collapsed shopping card. Pause or resume automatic rotation from the preview options menu.
