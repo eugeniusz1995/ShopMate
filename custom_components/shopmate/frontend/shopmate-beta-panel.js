@@ -1,4 +1,6 @@
-import './shopmate-app-card.js?v=0.1.0-beta.1';
+const cardModule = new URL('./shopmate-app-card.js', import.meta.url);
+cardModule.search = new URL(import.meta.url).search;
+await import(cardModule.href);
 
 class ShopMateBetaPanel extends HTMLElement {
   set hass(hass) {
