@@ -20,6 +20,7 @@ from homeassistant.components.todo.const import (
 
 from .const import DOMAIN, PLATFORMS, RELEASE_VERSION
 from .database import append_record, database_path, initialize_storage, load_database
+from .shopping_items import MAX_QUANTITY, shopping_context, shopping_name_keys, shopping_summary
 from .translations import (
     TRANSLATIONS,
     get_language,
@@ -175,6 +176,7 @@ async def async_setup(hass: HomeAssistant, config: dict):
     async_register_inventory(hass)
     async_register_loyalty(hass)
     async_register_recipes(hass)
+    shopping_add_lock = asyncio.Lock()
 
     def save_record(data, kind):
         return append_record(database_path(hass), lambda database: make_record(database, data, kind))
@@ -203,6 +205,28 @@ async def async_setup(hass: HomeAssistant, config: dict):
             "purchased",
         )
         fire_history_event(record)
+
+    async def handle_change_quantity(call: ServiceCall):
+        async with shopping_add_lock:
+            todo_id = hass.data.get(DOMAIN, {}).get("todo_entity_id")
+            component = hass.data.get(DATA_COMPONENT)
+            todo = component.get_entity(todo_id) if component is not None and todo_id else None
+            item = next(
+                (row for row in todo.todo_items or [] if row.uid == call.data["item"]),
+                None,
+            ) if todo is not None else None
+            if item is None or not item.summary or item.status == TodoItemStatus.COMPLETED:
+                raise HomeAssistantError("The shopping item is no longer available")
+            name, quantity, variant, shop, priority = shopping_summary(item.summary)
+            total = max(1, min(MAX_QUANTITY, quantity + call.data["delta"]))
+            if total == quantity:
+                return
+            summary = f"{name} - {total} x {variant} - {shop} - {priority}" if variant else f"{name} × {total}"
+            await hass.services.async_call(
+                "todo", "update_item",
+                {"entity_id": todo_id, "item": item.uid, "rename": summary},
+                blocking=True,
+            )
 
     async def handle_add_to_list(call: ServiceCall):
         data = dict(call.data)
@@ -243,25 +267,41 @@ async def async_setup(hass: HomeAssistant, config: dict):
         priority_display = translate_priority(priority, language)
         product_size = variant if variant else unit
 
-        list_item = (
-            f"{product_name} - "
-            f"{quantity} x {product_size} - "
-            f"{shop} - "
-            f"{priority_display}"
-        )
-
         todo_id = hass.data.get(DOMAIN, {}).get("todo_entity_id")
         if not todo_id:
             raise HomeAssistantError("ShopMate shared list is not ready")
-        await hass.services.async_call(
-            "todo",
-            "add_item",
-            {
-                "entity_id": todo_id,
-                "item": list_item,
-            },
-            blocking=True,
-        )
+
+        async with shopping_add_lock:
+            component = hass.data.get(DATA_COMPONENT)
+            todo = component.get_entity(todo_id) if component is not None else None
+            target = None
+            total = quantity
+            if data.get("merge") and todo is not None:
+                products = database.get("products", [])
+                names = shopping_name_keys(product_name, data.get("match_names"))
+                context = shopping_context(canonical_variant or product_size, shop, priority_display)
+                for item in todo.todo_items or []:
+                    if not item.uid or not item.summary or item.status == TodoItemStatus.COMPLETED:
+                        continue
+                    name, previous, size, item_shop, item_priority = shopping_summary(item.summary)
+                    if not 0 < previous <= MAX_QUANTITY - quantity:
+                        continue
+                    if normalize_name(name) not in names and (
+                        not product or resolve_product(products, name) != product
+                    ):
+                        continue
+                    existing_variant = resolve_pack(product, size)
+                    if shopping_context(existing_variant, item_shop, item_priority) == context:
+                        target = item.uid
+                        total += previous
+                        break
+            list_item = f"{product_name} - {total} x {product_size} - {shop} - {priority_display}"
+            params = {"entity_id": todo_id, "item": list_item}
+            if target:
+                params.update(item=target, rename=list_item)
+            await hass.services.async_call(
+                "todo", "update_item" if target else "add_item", params, blocking=True
+            )
 
         record_data = {
             "product_name": product_name,
@@ -292,11 +332,13 @@ async def async_setup(hass: HomeAssistant, config: dict):
         vol.Optional("variant", default=""): str,
         vol.Optional("quantity", default=1): vol.All(
             vol.Coerce(int),
-            vol.Range(min=1, max=100),
+            vol.Range(min=1, max=MAX_QUANTITY),
         ),
         vol.Optional("unit", default="szt."): str,
         vol.Optional("shop", default=""): str,
         vol.Optional("priority", default=""): str,
+        vol.Optional("merge", default=False): bool,
+        vol.Optional("match_names", default=list): vol.All([str], vol.Length(max=25)),
     })
 
     hass.services.async_register(
@@ -318,6 +360,15 @@ async def async_setup(hass: HomeAssistant, config: dict):
         "add_to_list",
         handle_add_to_list,
         schema=add_to_list_schema,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "change_quantity",
+        handle_change_quantity,
+        schema=vol.Schema({
+            vol.Required("item"): str,
+            vol.Required("delta"): vol.In((-1, 1)),
+        }),
     )
 
     return True

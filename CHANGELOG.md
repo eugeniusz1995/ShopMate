@@ -1,3 +1,10 @@
+# 0.1.0-beta.6
+
+- Swipe through products or use the page controls on a collapsed shopping card. Pause or resume automatic rotation from the preview options menu.
+- Add another quantity of the same product to its existing unchecked row on the main list or a custom list. Different package sizes and assigned stores remain separate.
+- Tap an item's quantity to reveal the increase and decrease buttons.
+- Show package sizes and store names next to each other in the add form and as compact, labelled details on shopping items.
+
 # 0.1.0-beta.5
 
 - Keep the shopping list in place on phones when items are added or the list refreshes. Keep rotating previews the same height and animate their contents without resizing the full card on phones.
