@@ -129,6 +129,11 @@ async def async_register_panel(hass: HomeAssistant):
 
         await hass.http.async_register_static_paths([
             StaticPathConfig(
+                "/shopmate_brand",
+                str(frontend_path.parent / "brand"),
+                cache_headers=False,
+            ),
+            StaticPathConfig(
                 PANEL_URL,
                 str(frontend_path),
                 cache_headers=False,

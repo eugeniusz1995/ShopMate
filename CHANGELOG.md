@@ -1,3 +1,12 @@
+# 0.1.0-beta.5
+
+- Keep the shopping list in place on phones when items are added or the list refreshes. Keep rotating previews the same height and animate their contents without resizing the full card on phones.
+- Compare card layouts in the dashboard editor and try confirmation and preview animations before applying them. Related card settings are grouped together.
+- Use the Marketplace icon in the card header, with light and dark variants. Add icons to animation previews and shopping confirmations.
+- Show the optional store picker only while adding a product to the main list. The store picker and shopping list picker can be enabled independently in the card editor.
+- Add and remove stores for the optional picker in each card. Lidl and Tesco are included by default.
+- Open a short silent video from each section of the card editor. The demonstrations are available in Polish and English.
+
 # 0.1.0-beta.4
 
 - Add an optional package-size picker next to the quantity controls. It appears when you type a recognised product name or select a suggestion with known sizes. Choose the volume for milk or cola, the weight for chicken, or the number of eggs per carton.
