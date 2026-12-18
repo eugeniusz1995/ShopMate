@@ -400,8 +400,9 @@ const compactShoppingStyle = `<style>
 .sm-compact .sm-draft-field{min-width:0;min-height:37px}
 .sm-compact .sm-draft-field select{min-width:0;max-width:7rem;width:auto;min-height:32px;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-overflow:ellipsis}
 .sm-compact .sm-draft-field ha-icon,.sm-compact .sm-product-meta ha-icon{--mdc-icon-size:14px;flex:none}
-.sm-compact .sm-product-meta{margin-block-start:3px;flex-wrap:wrap}
-.sm-compact .sm-product-pack{min-height:28px;text-align:start;cursor:pointer}
+.sm-compact .sm-product-meta{margin-block-start:2px;flex-wrap:wrap}
+.sm-compact .sm-product-pack{min-height:24px;text-align:start}
+.sm-compact button.sm-product-pack{cursor:pointer}
 .sm-compact .sm-product-store{overflow-wrap:anywhere}
 .sm-compact .sm-product-pack:hover{border-color:var(--accent)}
 .sm-compact .sm-quick-add .btn{flex:none;min-height:44px}
@@ -430,6 +431,7 @@ const compactShoppingStyle = `<style>
 .sm-compact .sm-product-copy{display:grid;min-width:0;overflow-wrap:anywhere;font-weight:650}
 .sm-compact .sm-product-copy small{color:var(--muted);font-weight:400;line-height:1.25}
 .sm-compact .sm-thumb{width:32px;height:32px;flex:none;object-fit:contain;border-radius:6px;background:var(--bg)}
+.sm-compact #sm-compact-rows{overflow-anchor:none}
 .app[data-photo-size=larger] .sm-compact .sm-thumb{width:40px;height:40px}
 .sm-compact .sm-product-row[data-done=true] .sm-product-copy{text-decoration:line-through;color:var(--muted)}
 .sm-compact .sm-product-buttons{display:flex;align-items:center;gap:3px;flex:none}
@@ -456,14 +458,21 @@ const compactShoppingStyle = `<style>
 .app[data-density=compact] .sm-compact .sm-product-row{min-height:40px;padding-block:1px}
 @container(max-width:599px){.app.sm-redesign>nav[data-compact-nav]{grid-template-columns:repeat(4,minmax(0,1fr));padding:5px}.app.sm-redesign>nav[data-compact-nav] button[data-do]{display:inline-flex;justify-content:center}.app.sm-redesign>nav[data-compact-nav] .mobile-search{display:none}}
 @media(pointer:coarse){.sm-compact .sm-product-buttons .btn{min-width:42px;min-height:42px}}
-.sm-compact .sm-product-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:6px}
+.sm-compact .sm-product-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:5px}
+.sm-compact .sm-product-row:has(.sm-product-art){grid-template-columns:auto auto minmax(0,1fr) auto}
 .sm-compact .sm-product-toggle{justify-content:center;grid-column:1;width:38px;min-height:44px;padding:0;border-radius:8px}
-.sm-compact .sm-preview-thumb{grid-column:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:8px;background:var(--surface);overflow:hidden;cursor:zoom-in;transition:border-color .16s,transform .16s}
-.sm-compact .sm-preview-thumb:hover{border-color:var(--accent)}
-.sm-compact .sm-preview-thumb:has(img[hidden]){display:none}
-.sm-compact .sm-preview-thumb .sm-thumb{width:100%;height:100%;padding:2px;border-radius:0;background:#fff;object-fit:contain}
-.sm-compact .sm-product-copy{grid-column:3}
-.sm-compact .sm-product-buttons{grid-column:4}
+.sm-compact .sm-product-art{grid-column:2;display:grid;place-items:center;width:var(--sm-art-size,40px);height:var(--sm-art-size,40px);padding:0;border:1px solid var(--border);border-radius:7px;background:var(--surface);overflow:hidden}
+.sm-compact .sm-product-art ha-icon{--mdc-icon-size:18px;color:var(--accent)}
+.sm-compact .sm-preview-thumb{cursor:zoom-in;transition:border-color .16s}
+.sm-compact .sm-preview-thumb:enabled:hover{border-color:var(--accent)}
+.sm-compact .sm-preview-thumb:disabled{cursor:default;opacity:1}
+.sm-compact .sm-preview-thumb .sm-thumb{width:100%;height:100%;padding:1px;border-radius:0;background:#fff;object-fit:contain}
+.sm-preview-thumb :is(.sm-thumb,.sm-photo-fallback){grid-area:1 / 1}
+.sm-preview-thumb:not([data-photo-ready]) .sm-thumb{visibility:hidden}
+.sm-preview-thumb .sm-photo-fallback{display:grid;place-items:center;inline-size:100%;block-size:100%}
+.sm-preview-thumb[data-photo-ready] .sm-photo-fallback{visibility:hidden}
+.sm-compact .sm-product-copy{grid-column:-3 / -2}
+.sm-compact .sm-product-buttons{grid-column:-2 / -1}
 .sm-compact #store-filter{border-color:var(--sm-list-color,var(--border));background:color-mix(in srgb,var(--sm-list-color,var(--accent)) 15%,var(--bg));max-width:min(100%,230px);text-overflow:ellipsis}
 .sm-compact #store-filter option{color:var(--ink);background:var(--surface)}
 .sm-compact #store-filter:focus-visible{outline:2px solid var(--sm-list-color,var(--accent));outline-offset:2px}
@@ -484,7 +493,8 @@ const compactShoppingStyle = `<style>
 .sm-product-preview .sm-preview-details{display:grid;gap:4px;margin:10px 0;color:var(--ink)}
 .sm-product-preview .sm-preview-details small{color:var(--muted)}
 .sm-product-preview .sm-preview-details a{color:var(--accent)}
-@container(max-width:550px){.sm-compact .sm-preview-thumb{width:56px;height:56px}.sm-compact .sm-product-row{min-height:62px}.sm-compact .sm-product-toggle{width:36px}.sm-compact .sm-product-buttons .btn{padding-inline:5px}}
+@container(max-width:550px){.sm-compact{--sm-art-size:36px}.sm-compact .sm-product-row{min-height:50px}.sm-compact .sm-product-toggle{width:34px}.sm-compact .sm-product-buttons .btn{padding-inline:5px}}
+.app[data-photo-size=larger] .sm-compact{--sm-art-size:44px}
 
 .sm-compact .sm-qty-stepper{display:inline-grid;grid-template-columns:auto 30px;grid-template-rows:21px 21px;align-items:stretch;overflow:hidden;border-radius:9px;border:1px solid var(--border);background:var(--bg)}
 .sm-compact .sm-qty-stepper .sm-count{display:grid;place-items:center;grid-column:1;grid-row:1/3;min-width:30px;padding:0 5px}
@@ -568,16 +578,16 @@ const compactShoppingStyle = `<style>
 .app.sm-redesign[data-card-size=small] .sm-rows-toggle{width:100%;margin-top:6px}
 
 .app.sm-redesign[data-shopping-folded=true]{display:block;padding-bottom:0}
-.app.sm-redesign[data-shopping-folded=true]>header{min-height:0;padding:7px 11px;gap:6px}
-.app.sm-redesign[data-shopping-folded=true]>header .sm-brand{font-size:1rem}
-.app[data-shopping-folded=true] .sm-brand-card-name{display:none}
+.app.sm-redesign[data-shopping-folded=true]>header{min-height:0;padding:7px 11px;gap:6px;flex-wrap:wrap}
+.app.sm-redesign[data-shopping-folded=true]>header .sm-brand{font-size:1rem;flex:1 1 min(100%,8rem)}
+.app[data-page=shopping] .sm-brand-card-name{display:none}
 .app[data-shopping-folded=true] .sm-brand-list-name{display:block}
 .app.sm-redesign[data-shopping-folded=true]>header nav,.app.sm-redesign[data-shopping-folded=true]>nav,.app.sm-redesign[data-shopping-folded=true]>header .actions,.app.sm-redesign[data-shopping-folded=true]>main .busy{display:none}
 .app.sm-redesign[data-shopping-folded=true]>main{min-height:0;padding:7px 10px 9px}
 .app.sm-redesign[data-shopping-folded=true]>main>.view{animation:none}
 @media(max-width:640px){.app[data-page=shopping]>main>.view{animation:none}}
 .app.sm-redesign[data-fold-style] .sm-fold-preview[hidden],.app.sm-redesign[data-fold-style] .sm-full-shopping[hidden],.app.sm-redesign[data-fold-style] .sm-fold-header [hidden],.sm-fold-preview [hidden]{display:none}
-.sm-fold-header{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-inline-start:auto}
+.sm-fold-header{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-inline-start:auto;min-inline-size:0;max-inline-size:100%}
 .app.sm-redesign .sm-fold-header .btn,.app.sm-redesign .sm-fold-preview .btn{font-size:.76rem;min-height:32px;padding:3px 8px}
 .sm-fold-preview{--sm-fold-accent:var(--accent);position:relative;display:grid;gap:6px;min-inline-size:0}
 .app[data-fold-color=blue]{--sm-fold-custom:light-dark(#2353aa,#aec8ff)}
@@ -588,9 +598,18 @@ const compactShoppingStyle = `<style>
 .app.dark[data-fold-color=purple]{--sm-fold-custom:#d8baff}
 .app.dark[data-fold-color=green]{--sm-fold-custom:#a6e4bc}
 .sm-fold-preview::before{content:'';position:absolute;inset:-8px 4% auto;block-size:1px;background:linear-gradient(90deg,transparent,var(--sm-fold-custom,var(--sm-fold-accent)),transparent);opacity:.5;pointer-events:none}
-.sm-fold-tools{display:flex;align-items:center;justify-content:flex-end;gap:3px;flex-wrap:wrap;min-inline-size:0}
-.app.sm-redesign .sm-fold-open{color:var(--sm-fold-custom,var(--sm-fold-accent));background:color-mix(in srgb,var(--sm-fold-custom,var(--sm-fold-accent)) 11%,var(--surface))}
+.sm-fold-tools{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap;min-inline-size:0;max-inline-size:100%}
+.app.sm-redesign .sm-fold-open{--sm-open-default:#125d4a;--sm-open-ink:var(--sm-fold-custom,var(--sm-open-default));max-inline-size:100%;color:var(--sm-open-ink);background:color-mix(in srgb,var(--sm-open-ink) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--sm-open-ink) 60%,var(--surface));font-weight:750;white-space:normal;overflow-wrap:anywhere}
+.app.sm-redesign.dark .sm-fold-open{--sm-open-default:#8fe0c7}
+.app.sm-redesign .sm-fold-open:hover{background:color-mix(in srgb,var(--sm-open-ink) 23%,var(--surface))}
 .sm-fold-header .btn ha-icon,.sm-fold-open ha-icon{--mdc-icon-size:15px}
+@media(prefers-reduced-motion:no-preference){
+  .app[data-fold-idle-motion]:not([data-reduce-motion=true]) .sm-fold-open ha-icon{animation:sm-fold-icon-lift 9s ease-in-out infinite}
+}
+@keyframes sm-fold-icon-lift{
+  0%,15%,100%{transform:translateY(0)}
+  7%{transform:translateY(-3px)}
+}
 .sm-fold-items{list-style:none;display:grid;gap:4px;padding:0;margin:0;min-inline-size:0}
 .sm-fold-items[data-paged]{touch-action:pan-y pinch-zoom;overflow-anchor:none;overflow:clip;overflow-clip-margin:2px}
 .sm-fold-pager{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--muted);font-size:.74rem}
@@ -842,6 +861,8 @@ const SHOPPING_SUGGESTIONS=[
   {"pl":"Pieczywo chrupkie","en":"Crispbread","category":"bakery"},
   {"pl":"Paluchy chlebowe","en":"Breadsticks","category":"bakery"},
   {"pl":"Coca-Cola","en":"Coca-Cola","category":"drinks","aliases":{"pl":["cola"],"en":["cola","coke"]}},
+  {"pl":"Coca-Cola w puszce","en":"Coca-Cola can","category":"drinks","aliases":{"pl":["puszka coli","puszkę coli","cola w puszce","puszka coca cola","cola puszka"],"en":["can of coke","coke can"]}},
+  {"pl":"Coca-Cola w butelce","en":"Coca-Cola bottle","category":"drinks","aliases":{"pl":["butelka coli","cola w butelce","butelka coca cola"],"en":["bottle of coke","coke bottle"]}},
   {"pl":"Coca-Cola Zero","en":"Coca-Cola Zero","category":"drinks","aliases":{"pl":["cola zero"],"en":["cola zero","coke zero"]}},
   {"pl":"Fanta","en":"Fanta","category":"drinks"},
   {"pl":"Sprite","en":"Sprite","category":"drinks"},
@@ -1022,6 +1043,8 @@ function shoppingMergeOptions(name) {
 const SHOPPING_PACK_PRESETS=[
   {products:new Set(['Milk','Oat milk','Almond milk','Soya milk','Lactose-free milk','Whole milk','Skimmed milk']),sizes:['0.5 l','1 l','1.5 l','2 l'],preferred:'1 l'},
   {products:new Set(['Coca-Cola','Coca-Cola Zero','Fanta','Sprite','Pepsi','Pepsi Max']),sizes:['330 ml','500 ml','1 l','1.5 l','2 l'],preferred:'1 l'},
+  {products:new Set(['Coca-Cola can']),sizes:['330 ml','8 × 330 ml'],preferred:'330 ml'},
+  {products:new Set(['Coca-Cola bottle']),sizes:['500 ml','1 l','1.5 l','2 l'],preferred:'500 ml'},
   {products:new Set(['Chicken','Chicken breast','Chicken thighs','Chicken wings']),sizes:['500 g','1 kg','1.5 kg','2 kg'],preferred:'500 g'},
   {products:new Set(['Eggs']),sizes:['6 pcs','10 pcs','12 pcs','15 pcs'],preferred:'6 pcs'},
 ];
@@ -1029,11 +1052,64 @@ const SHOPPING_PACK_PRESETS=[
 function shoppingPackLabel(value, language) {
   const pieces=/^(\d+)\s*(?:szt\.?|pcs?)$/i.exec(value.trim());
   if(pieces) return pieces[1]+' '+(language==='pl'?'szt.':'pcs');
-  const size=/^(\d+(?:[.,]\d+)?)\s*(ml|l|g|kg)$/i.exec(value.trim());
+  const size=/^(\d+(?:[.,]\d+)?)\s*(ml|l|g|kg)(?:\s*[e℮])?$/i.exec(value.trim());
   if(!size) return value;
   const unit=size[2].toLowerCase();
   const amount=language==='pl'?size[1].replace('.',','):size[1].replace(',','.');
   return amount+' '+(unit==='l'&&language==='en'?'L':unit);
+}
+
+const SHOPMATE_RETAIL_PACKS = [
+  {store:'tesco',name:'Coca-Cola Original Taste 500 ml bottle',aliases:['Coca-Cola','Cola','Coca-Cola w butelce','Coca-Cola bottle','butelka coli','bottle of coke'],size:'500 ml',
+    page:'https://www.tesco.com/shop/en-GB/products/258458190',
+    image:'https://digitalcontent.api.tesco.com/v2/media/ghs/07eb5ebe-944b-4ee2-9011-76483935837e/352097f7-f30e-4f97-b1aa-eac348a89dc8_26047580.jpeg?h=960&w=960'},
+  {store:'tesco',name:'Coca-Cola Original Taste 330 ml can',aliases:['Coca-Cola','Cola','Coca-Cola w puszce','Coca-Cola can','puszka coli','can of coke'],size:'330 ml',
+    page:'https://www.tesco.com/shop/en-GB/products/254855716',
+    image:'https://digitalcontent.api.tesco.com/v2/media/ghs/02f86646-764d-404e-9941-786fc6f87e1a/54cbadde-5e8d-44f2-804b-8a5c423f64df_2034414780.jpeg?h=960&w=960'},
+  {store:'tesco',name:'Coca-Cola Original Taste Soft Drink Cans',aliases:['Coca-Cola','Cola','Coca-Cola w puszce','Coca-Cola can','puszka coli','can of coke'],size:'8 × 330 ml',
+    page:'https://www.tesco.com/shop/en-GB/products/266798828',
+    image:'https://digitalcontent.api.tesco.com/v2/media/ghs/82e30968-753b-421d-9aa0-d2571af99f56/e5bc01bc-ec78-4b31-8ec7-ef7412d9fb5e_4144539947.jpeg?h=960&w=960'},
+  {store:'tesco',name:'Tesco Short Spaghetti',aliases:['Short spaghetti','Makaron spaghetti krótki'],size:'500 g',
+    page:'https://www.tesco.com/shop/en-GB/products/254878401',
+    image:'https://digitalcontent.api.tesco.com/v2/media/ghs/dd24290f-3a54-45e6-b88f-399ecc5cb9a5/3b6b6eec-ce96-4e0a-95c4-d3fc61694c88_1157947769.jpeg?h=960&w=960'},
+  {store:'tesco',name:'Tesco Plain Flour',aliases:['Plain flour','Mąka pszenna'],size:'1.5 kg',
+    page:'https://www.tesco.com/shop/en-GB/products/254917828',
+    image:'https://digitalcontent.api.tesco.com/v2/media/ghs/6c5f9015-8a5b-420d-bc52-8d26ec3572c8/a6002ed9-4870-4e76-a265-ad27bd93fa2d_1429912306.jpeg?h=960&w=960'},
+  {store:'tesco',name:'Tesco Golden Breadcrumbs',aliases:['Golden breadcrumbs','Bułka tarta złocista'],size:'175 g',
+    page:'https://www.tesco.com/shop/en-GB/products/278834077',
+    image:'https://digitalcontent.api.tesco.com/v2/media/ghs/00cc6959-4818-4f2c-895a-9e78482954db/4ccb4a44-cb6a-49e3-baf7-5908fac3e423_1574155600.jpeg?h=960&w=960'},
+  {store:'tesco',name:'Tesco Fusilli Pasta Twists',aliases:['Fusilli','Makaron świderki'],size:'1 kg',
+    page:'https://www.tesco.com/shop/en-GB/products/254878499',
+    image:'https://digitalcontent.api.tesco.com/v2/media/ghs/b262b57c-7e98-4ffd-b5ee-60128d4cee67/31efb9cc-ceaf-470d-bccd-9679db17f6fb_208665396.jpeg?h=960&w=960'},
+  {store:'tesco',name:'Tesco Basmati Rice',aliases:['Basmati rice','Ryż basmati'],size:'1 kg',
+    page:'https://www.tesco.com/shop/en-GB/products/254877477',
+    image:'https://digitalcontent.api.tesco.com/v2/media/ghs/9d3e4b47-b34e-4842-8b93-9e29aee874d9/9337f789-72d4-46c9-832e-c65697d84817_2020474177.jpeg?h=960&w=960'},
+  {store:'lidl',name:'Belbake Plain Flour',aliases:['Plain flour','Mąka pszenna'],size:'1.5 kg',
+    page:'https://www.lidl.co.uk/p/belbake-plain-flour-1-5kg/p10019688',
+    image:'https://imgproxy-retcat.assets.schwarz/QcJKoqzc_nCtyZFCrPA_qZvEZbPjZudwhCFVsr6Cguw/sm:0/exar:1:ce/w:1278/h:959/cz/M6Ly9wcm9kLWNhd/GFsb2ctbWVkaWEvdWsvMS9CRDRDNzBDMjU3QTlFRjZFMjY5OTU3MzQ/0MDk3RjUwMDhFNzk2MDJGOUQwNkMzQTk5NjgzRTk4MzM2REMyRkVGLmpwZw.jpg'},
+  {store:'lidl',name:'Belbake Cornflour',aliases:['Cornflour','Skrobia kukurydziana'],size:'400 g',
+    page:'https://www.lidl.co.uk/p/belbake-cornflour/p10006537',
+    image:'https://imgproxy-retcat.assets.schwarz/wfffUV7hdcoZb2WZOXxno8UYK5L9dw-FsBqCLHhQiXQ/sm:0/exar:1:ce/w:1278/h:959/cz/M6Ly9wcm9kLWNhd/GFsb2ctbWVkaWEvdWsvMS8zNTUwMTcyQzNFRjZFMDkyNDI0QjE4NDg/xODlEOUFDNzFDRDZDRDFCNDEyQUVBMjMyNDM1MzYyODJGQkMwN0FFLmpwZw.jpg'},
+  {store:'lidl',name:'Belbake Demerara Sugar',aliases:['Demerara sugar','Cukier demerara'],size:'1 kg',
+    page:'https://www.lidl.co.uk/p/belbake-demarara-sugar/p10001080',
+    image:'https://imgproxy-retcat.assets.schwarz/Ih_xD_9g7_jF-wkKU02KiO9upUaF9yILdHfHkvz3Ov4/sm:0/exar:1:ce/w:1278/h:959/cz/M6Ly9wcm9kLWNhd/GFsb2ctbWVkaWEvdWsvMS8zOTkxMEY0NkUxNzA2OTQ4QjYzOEVEQTg/2NURDQjI3MTA2NzlDRDdFN0IzRUI4RDc4MjI2MzNDRjRENTU2NzZFLmpwZw.jpg'},
+  {store:'lidl',name:'Belbake Light Brown Soft Sugar',aliases:['Light brown soft sugar','Jasny brązowy cukier'],size:'1 kg',
+    page:'https://www.lidl.co.uk/p/belbake-fairtrade-light-brown-soft-sugar/p10006539',
+    image:'https://imgproxy-retcat.assets.schwarz/nc7n4G2auPE45KcJ71BjbNbWjGvHt_J51q4ZG16X6q4/sm:0/exar:1:ce/w:1278/h:959/cz/M6Ly9wcm9kLWNhd/GFsb2ctbWVkaWEvdWsvMS8wRjcyRDAyQjAxQjU3RkY4MEVEOERBMzR/GMURENkVDMDQzODQ0QUMwMTQxQjdENEU5MDgwRjQ0RUQ0RDQzMkFCLmpwZw.jpg'},
+];
+
+function shopmateRetailPack(name, size, store) {
+  if(!size || !store) return;
+  const key=words(name).join(' ');
+  const known=SHOPPING_PRODUCTS_BY_NAME.get(key);
+  const pack=shoppingPackLabel(size,'en').toLowerCase().replace(/\s+/g,'').replace('×','x');
+  const matches=SHOPMATE_RETAIL_PACKS.filter(entry=>entry.store===store&&
+    shoppingPackLabel(entry.size,'en').toLowerCase().replace(/\s+/g,'').replace('×','x')===pack&&
+    [entry.name,...entry.aliases].some(alias=>{
+      const aliasKey=words(alias).join(' ');
+      return aliasKey===key||Boolean(known&&SHOPPING_PRODUCTS_BY_NAME.get(aliasKey)===known);
+    }));
+  if(matches.length===1) return matches[0];
 }
 
 function shoppingPackChoices(name, product, language) {
@@ -1043,9 +1119,12 @@ function shoppingPackChoices(name, product, language) {
     const options=[...new Set(packOptions.map(option=>option.name))];
     return {options:options.map(id=>({id,name:shoppingPackLabel(id,language)})),preferred:configured?.name || ''};
   }
-  const canonical=SHOPPING_PRODUCTS_BY_NAME.get(words(name).join(' '))?.en;
+  const key=words(name).join(' ');
+  const canonical=SHOPPING_PRODUCTS_BY_NAME.get(key)?.en;
   const preset=SHOPPING_PACK_PRESETS.find(entry=>entry.products.has(canonical));
-  return {options:(preset?.sizes || []).map(id=>({id,name:shoppingPackLabel(id,language)})),preferred:preset?.preferred || ''};
+  const sizes=preset?.sizes || [...new Set(SHOPMATE_RETAIL_PACKS.filter(entry=>
+    [entry.name,...entry.aliases].some(alias=>words(alias).join(' ')===key)).map(entry=>entry.size))];
+  return {options:sizes.map(id=>({id,name:shoppingPackLabel(id,language)})),preferred:preset?.preferred || ''};
 }
 
 function classifyShoppingProduct(value,catalogue='',saved='') {
@@ -1371,12 +1450,12 @@ class ShopMateCardEditor extends HTMLElement {
     const pl=String(language || 'en').split('-')[0]==='pl';
     const text=(polish,english)=>pl?polish:english;
     const tabs=Array.isArray(config.tabs)?config.tabs:SM_DEFAULT_TABS;
-    const toggles=Object.entries(SM_DISPLAY_OPTIONS).map(([key,labels])=>{
+    const toggles=Object.entries(SM_DISPLAY_OPTIONS).filter(([key])=>key!=='show_photos').map(([key,labels])=>{
       const enabled=key==='show_item_store'?showShoppingItemStore(config):config[key]!==false;
       return '<label class="switch"><input type="checkbox" name="'+key+'"'+(enabled?' checked':'')+'> '+text(...labels)+'</label>';
     }).join('');
     const tabFields=SM_OPTIONAL_TABS.map(key=>'<label class="switch"><input type="checkbox" name="tabs" value="'+key+'"'+(tabs.includes(key)?' checked':'')+'> '+text(...SM_TAB_LABELS[key])+'</label>').join('');
-    const select=(name,label,choices)=>'<label class="field">'+label+'<select name="'+name+'">'+choices.map(([value,caption])=>'<option value="'+value+'"'+((String(config[name]??SM_FOLD_DEFAULTS[name]??(name==='card_size'?'standard':'')))===value?' selected':'')+'>'+caption+'</option>').join('')+'</select></label>';
+    const select=(name,label,choices,fallback='')=>'<label class="field">'+label+'<select name="'+name+'">'+choices.map(([value,caption])=>'<option value="'+value+'"'+((String(config[name]??SM_FOLD_DEFAULTS[name]??fallback))===value?' selected':'')+'>'+caption+'</option>').join('')+'</select></label>';
     const pick=(name,label,choices)=>select(name,label,Object.entries(choices).map(([value,translation])=>[value,text(...translation)]));
     const check=(name,label,defaultOn)=>'<label class="switch"><input type="checkbox" name="'+name+'"'+((config[name]??defaultOn)?' checked':'')+'> '+label+'</label>';
     const folded=['rows','tiles'].includes(config.fold_style);
@@ -1389,7 +1468,6 @@ class ShopMateCardEditor extends HTMLElement {
       check('fold_quantity',text('Pokaż ilości w podglądzie','Show quantities in preview'),true)+
       check('fold_check',text('Odhaczanie w podglądzie','Check off products in preview'),true)+
       check('fold_arrows',text('Pokaż strzałki przewijania','Show page arrows'),true)+
-      (tabs.includes('wallet')?check('fold_cards',text('Skrót Karty w podglądzie','Cards shortcut in preview'),true):'')+
       check('fold_start_open',text('Otwieraj pełną listę na start','Start with full list open'),false)+
       check('fold_rotate',text('Zmieniaj produkty automatycznie','Rotate products automatically'),false)+
       (config.fold_rotate===true?select('fold_interval',text('Zmieniaj co','Rotate every'),SM_FOLD_INTERVALS.map(value=>[value,value+' s'])):'')+
@@ -1399,9 +1477,10 @@ class ShopMateCardEditor extends HTMLElement {
     this.shadowRoot.innerHTML=SM_EDITOR_STYLE+
       '<div class="form" lang="'+(pl?'pl':'en')+'"><label class="field">'+text('Tytuł karty','Card title')+'<input type="text" name="title" value="'+esc(config.title||'')+'" placeholder="ShopMate"></label>'+
       '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.layout)+'</legend>'+this.sectionVideoButton('layout',text)+'<div class="layout-options">'+layouts+'</div><div class="grid section-options">'+
-      select('card_size',text('Rozmiar karty','Card size'),Object.entries(SM_CARD_SIZES).map(([value,{labels}])=>[value,text(...labels)]))+
+      select('card_size',text('Rozmiar karty','Card size'),Object.entries(SM_CARD_SIZES).map(([value,{labels}])=>[value,text(...labels)]),'standard')+
       foldSettings+'</div></fieldset>'+
       '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.shopping)+'</legend>'+this.sectionVideoButton('shopping',text)+'<p>'+text('Wybierz przyciski i informacje widoczne przy zakupach.','Choose the controls and information shown while shopping.')+'</p><div class="grid">'+toggles+'</div>'+
+      select('product_art',text('Ilustracje produktów','Product artwork'),[['photos',text('Zdjęcia produktów','Product photos')],['retailer',text('Zdjęcia z Lidl i Tesco (online)','Lidl and Tesco photos (online)')],['icons',text('Ikony kategorii','Category icons')],['none',text('Bez ilustracji','No artwork')]],config.show_photos===false?'none':'photos')+
       (showShoppingItemStore(config)?this.itemStoresEditor(text):'')+'</fieldset>'+
       '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.tabs)+'</legend>'+this.sectionVideoButton('tabs',text)+'<p>'+text('Zakupy są zawsze dostępne. Wybierz dodatkowe zakładki na karcie.','Shopping is always available. Choose which other tabs appear on the card.')+'</p><div class="grid">'+tabFields+'</div></fieldset>'+
       '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.appearance)+'</legend>'+this.sectionVideoButton('appearance',text)+'<div class="grid">'+
@@ -1477,7 +1556,7 @@ class ShopMateAppCard extends HTMLElement {
     });
     this.root.addEventListener('change', event => this.change(event.target));
     this.root.addEventListener('submit', event => this.submit(event));
-    this.root.addEventListener('error', event => { if (event.target.tagName === 'IMG') event.target.hidden = true; }, true);
+    this.root.addEventListener('error', event => { if (event.target.tagName === 'IMG' && !event.target.matches('.sm-thumb')) event.target.hidden = true; }, true);
   }
 
   static getStubConfig() { return {tabs:[],card_size:'small'}; }
@@ -1501,7 +1580,11 @@ class ShopMateAppCard extends HTMLElement {
     const tabs=Array.isArray(this.cardOptions?.tabs)?this.cardOptions.tabs:SM_DEFAULT_TABS;
     return ['shopping',...SM_OPTIONAL_TABS.filter(tab=>tabs.includes(tab))];
   }
-  get cardPhotos() { return this.cardOptions?.show_photos ?? this.settings.photos; }
+  get cardPhotos() {
+    const mode=this.cardOptions?.product_art;
+    if(mode) return mode==='photos'||mode==='retailer';
+    return this.cardOptions?.show_photos ?? this.settings.photos;
+  }
   get cardAppearance() {
     return {...this.settings.appearance,...(this.cardOptions?.density?{density:this.cardOptions.density}:{}),...(this.cardOptions?.effect?{effect:this.cardOptions.effect}:{})};
   }
@@ -2336,17 +2419,19 @@ class ShopMateAppCard extends HTMLElement {
   openCompactPreview(item, store) {
     const pl=this.language==='pl';
     const {product,packaged}=this.compactProduct(item.name,item.product,store);
-    const photo=this.compactPhoto(product,packaged);
+    const retailer=this.retailerPack(item,store);
+    const photo=this.compactPhoto(product,packaged,retailer);
     if(!photo) return;
     const storeKey=this.compactStoreKey(store);
     const storeLabel=storeKey&&Object.hasOwn(packaged?.store_observations || {},storeKey) ? this.storeLists.stores[store].name : '';
     const name=shoppingProductDisplayName(item.name,this.language,product,packaged);
-    const packageName=packaged?.names?.[this.language] || '';
-    const metadata=packaged ? [packaged.brand,packaged.quantity].filter(Boolean).map(esc).join(' · ') : '';
+    const packageName=retailer?.name || packaged?.names?.[this.language] || '';
+    const metadata=retailer?esc(shoppingPackLabel(retailer.size,this.language)):
+      packaged?[packaged.brand,packaged.quantity].filter(Boolean).map(esc).join(' · '):'';
     const exact=packaged && item.product==='ean:'+packaged.ean;
     const identification=exact?(pl?'Wybrane opakowanie':'Selected packaging'):(pl?'Podpowiedź z katalogu':'Catalogue suggestion');
     const foot=packaged?identification+(storeLabel?' · '+esc(storeLabel):''):(pl?'Zdjęcie poglądowe':'Reference photo');
-    const offLink=packaged?.source==='open_food_facts'&&/^[0-9]{8,14}$/.test(packaged.ean)?'<a href="https://world.openfoodfacts.org/product/'+esc(packaged.ean)+'" target="_blank" rel="noopener noreferrer">Open Food Facts</a>':'';
+    const offLink=retailer?'<a href="'+esc(retailer.page)+'" target="_blank" rel="noopener noreferrer">'+(retailer.store==='lidl'?'Lidl':'Tesco')+'</a>':packaged?.source==='open_food_facts'&&/^[0-9]{8,14}$/.test(packaged.ean)?'<a href="https://world.openfoodfacts.org/product/'+esc(packaged.ean)+'" target="_blank" rel="noopener noreferrer">Open Food Facts</a>':'';
     const scanner=this.cardTabs.includes('products')?this.button(pl?'Otwórz skaner':'Open scanner','go-scanner'):'';
     const close=this.button(pl?'Zamknij':'Close','cancel');
     this.formAction=null;
@@ -2366,8 +2451,15 @@ class ShopMateAppCard extends HTMLElement {
       this.paintCompactShopping();
     } catch {} finally { this.loadingCompactPackages=false; }
   }
-  compactPhoto(product, packaged) {
+  retailerPack(item, store) {
+    if(this.cardOptions?.product_art!=='retailer'||item.product?.startsWith('ean:')) return;
+    const shop=words(item.shop).join(' ') || this.compactStoreKey(store);
+    return shopmateRetailPack(item.name,item.variant,shop);
+  }
+  compactPhoto(product, packaged, retailer) {
     if(!this.cardPhotos) return '';
+    if(retailer) return '<img class="sm-thumb" alt="" src="'+esc(retailer.image)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
+    if(this.cardOptions?.product_art==='retailer') return '';
     if(packaged?.image) return '<img class="sm-thumb" alt="" data-compact-photo="'+esc(packaged.image)+'" decoding="async">';
     if(!product?.image_url) return '';
     let source;
@@ -2377,15 +2469,36 @@ class ShopMateAppCard extends HTMLElement {
   }
   hydrateCompactPhotos(host) {
     this.packageImages ||= new Map();
-    for(const photo of host.querySelectorAll('[data-compact-photo]')) {
+    for(const photo of host.querySelectorAll('.sm-thumb')) {
+      const button=photo.closest('.sm-preview-thumb');
+      const loaded=()=>{
+        if(!button) return;
+        button.dataset.photoReady='';
+        button.disabled=false;
+        button.removeAttribute('aria-hidden');
+      };
+      const failed=()=>{
+        if(!button) photo.hidden=true;
+      };
+      photo.addEventListener('load',loaded,{once:true});
+      photo.addEventListener('error',failed,{once:true});
       const name=photo.dataset.compactPhoto;
+      if(!name) {
+        if(photo.complete) {
+          if(photo.naturalWidth) loaded();
+          else failed();
+        }
+        continue;
+      }
       if(!this.packageImages.has(name)) {
         if(this.packageImages.size>=32) this.packageImages.delete(this.packageImages.keys().next().value);
         this.packageImages.set(name,this._hass.callWS({type:'shopmate/catalogue/image',name}).catch(error=>{this.packageImages.delete(name);throw error;}));
       }
       void this.packageImages.get(name).then(({mime,base64})=>{
-        if(photo.isConnected && ['image/jpeg','image/png','image/webp'].includes(mime)) photo.src='data:'+mime+';base64,'+base64;
-      }).catch(()=>photo.remove());
+        if(!photo.isConnected) return;
+        if(['image/jpeg','image/png','image/webp'].includes(mime)&&base64) photo.src='data:'+mime+';base64,'+base64;
+        else failed();
+      }).catch(failed);
     }
   }
 
@@ -2535,9 +2648,10 @@ class ShopMateAppCard extends HTMLElement {
       : {open:'View full list',close:'Collapse',pause:'Pause rotation',resume:'Resume rotation',preview:'Shopping preview',previous:'Previous products',next:'Next products',options:'Preview options',position:'Preview page'};
   }
   foldHeaderControls() {
-    const wallet=this.cardTabs.includes('wallet')&&this.cardOptions?.fold_cards!==false
-      ? '<button class="btn sm-fold-wallet" type="button" data-do="navigate" data-key="wallet" hidden>'+icon('mdi:credit-card-outline')+SM_TAB_LABELS.wallet[this.language==='pl'?0:1]+'</button>' : '';
-    return '<div class="sm-fold-header">'+wallet+'<button class="btn sm-fold-collapse" data-do="compact-fold-close" type="button" aria-controls="sm-full-shopping" aria-expanded="true">'+icon('mdi:chevron-up')+this.foldCopy.close+'</button></div>';
+    const copy=this.foldCopy;
+    const menu='<details class="sm-fold-menu" hidden><summary aria-label="'+copy.options+'">'+icon('mdi:dots-horizontal')+'</summary><button class="btn sm-fold-pause" data-do="compact-fold-pause" type="button"></button></details>';
+    const tools='<div class="sm-fold-tools" hidden>'+menu+'<button class="btn sm-fold-open" type="button" data-do="compact-fold-open" aria-controls="sm-full-shopping" aria-expanded="false">'+icon('mdi:clipboard-list-outline')+copy.open+'</button></div>';
+    return '<div class="sm-fold-header">'+tools+'<button class="btn sm-fold-collapse" data-do="compact-fold-close" type="button" aria-controls="sm-full-shopping" aria-expanded="true">'+icon('mdi:chevron-up')+copy.close+'</button></div>';
   }
   foldPreviewMarkup() {
     const copy=this.foldCopy;
@@ -2545,21 +2659,21 @@ class ShopMateAppCard extends HTMLElement {
       '<button type="button" data-do="compact-fold-prev" aria-label="'+copy.previous+'">'+icon('mdi:chevron-left')+'</button>'+
       '<span class="sm-fold-page"></span>'+
       '<button type="button" data-do="compact-fold-next" aria-label="'+copy.next+'">'+icon('mdi:chevron-right')+'</button></div>';
-    const menu='<details class="sm-fold-menu" hidden><summary aria-label="'+copy.options+'">'+icon('mdi:dots-horizontal')+'</summary><button class="btn sm-fold-pause" data-do="compact-fold-pause" type="button"></button></details>';
-    return '<section class="sm-fold-preview" aria-label="'+copy.preview+'" hidden><div class="sm-fold-tools">'+menu+'<button class="btn sm-fold-open" type="button" data-do="compact-fold-open" aria-controls="sm-full-shopping" aria-expanded="false">'+copy.open+icon('mdi:chevron-down')+'</button></div><ul class="sm-fold-items" aria-label="'+copy.preview+'"></ul>'+navigation+'<p class="sm-fold-empty" hidden></p><p class="sm-fold-message" role="status" hidden></p></section>';
+    return '<section class="sm-fold-preview" aria-label="'+copy.preview+'" hidden><ul class="sm-fold-items" aria-label="'+copy.preview+'"></ul>'+navigation+'<p class="sm-fold-empty" hidden></p><p class="sm-fold-message" role="status" hidden></p></section>';
   }
   syncFoldView() {
     const folded=this.foldShowsPreview;
     this.root.dataset.shoppingFolded=String(folded);
+    this.root.toggleAttribute('data-fold-idle-motion',folded&&this.foldAnimationStyle!=='none');
     this.navigation.hidden=folded||this.cardTabs.length===1;
     const preview=this.main.querySelector('.sm-fold-preview');
     const full=this.main.querySelector('.sm-full-shopping');
     const collapse=this.root.querySelector('.sm-fold-collapse');
-    const wallet=this.root.querySelector('.sm-fold-wallet');
+    const tools=this.root.querySelector('.sm-fold-tools');
     if(preview) preview.hidden=!folded;
     if(full) full.hidden=folded;
     if(collapse) collapse.hidden=folded;
-    if(wallet) wallet.hidden=!folded;
+    if(tools) tools.hidden=!folded;
     if(!folded) {
       this.foldSwipe=null;
       clearTimeout(this.foldTimer);
@@ -2575,7 +2689,7 @@ class ShopMateAppCard extends HTMLElement {
     const list=preview.querySelector('.sm-fold-items');
     const empty=preview.querySelector('.sm-fold-empty');
     const message=preview.querySelector('.sm-fold-message');
-    const menu=preview.querySelector('.sm-fold-menu');
+    const menu=this.root.querySelector('.sm-fold-menu');
     const pager=preview.querySelector('.sm-fold-pager');
     const previous=pager.querySelector('[data-do=compact-fold-prev]');
     const next=pager.querySelector('[data-do=compact-fold-next]');
@@ -2620,7 +2734,7 @@ class ShopMateAppCard extends HTMLElement {
     list.dataset.markup=markup;
     if(restoreFocus&&focusKey&&this.foldShowsPreview) {
       const checks=[...list.querySelectorAll('.sm-fold-check')];
-      (checks.find(button=>button.dataset.key===focusKey)||checks[0]||preview.querySelector('.sm-fold-open')).focus({preventScroll:true});
+      (checks.find(button=>button.dataset.key===focusKey)||checks[0]||this.root.querySelector('.sm-fold-open')).focus({preventScroll:true});
     }
   }
   finishFoldSwipe(event) {
@@ -2659,7 +2773,9 @@ class ShopMateAppCard extends HTMLElement {
       this.foldTimer=null;
       const items=this.main.querySelector('.sm-fold-items');
       const preview=items?.closest('.sm-fold-preview');
-      if(this.foldShowsPreview&&!this.foldPaused&&this.foldPageCount>1&&!document.hidden&&!this.saving&&!this.updatingStores&&!this.foldSwipe&&preview&&!items.matches(':hover')&&!preview.contains(this.shadowRoot.activeElement)&&!preview.querySelector('.sm-fold-menu').open) {
+      const tools=this.root.querySelector('.sm-fold-tools');
+      const active=this.shadowRoot.activeElement;
+      if(this.foldShowsPreview&&!this.foldPaused&&this.foldPageCount>1&&!document.hidden&&!this.saving&&!this.updatingStores&&!this.foldSwipe&&preview&&!items.matches(':hover')&&!preview.contains(active)&&!tools.contains(active)&&!tools.querySelector('.sm-fold-menu').open) {
         this.foldPage=(this.foldPage+1)%this.foldPageCount;
         this.paintFoldPreview();
         this.animateFoldItems([...items.children]);
@@ -2727,18 +2843,25 @@ class ShopMateAppCard extends HTMLElement {
     const list=container.getBoundingClientRect();
     if(list.top>top||list.bottom<=top) return null;
     const anchors=[];
+    let above;
+    let below;
     for(const row of container.querySelectorAll('[data-shopping-row]')) {
       const rect=row.getBoundingClientRect();
-      if(rect.bottom>top&&rect.top<bottom) anchors.push({id:row.dataset.shoppingRow,top:rect.top});
-      if(anchors.length===3) break;
+      if(!rect.height) continue;
+      const anchor={id:row.dataset.shoppingRow,done:row.dataset.done,top:rect.top};
+      if(rect.bottom<=top+Math.min(16,rect.height/2)) above=anchor;
+      else if(rect.top<bottom) anchors.push(anchor);
+      else { below=anchor; break; }
     }
+    if(below) anchors.push(below);
+    if(above) anchors.push(above);
     return anchors.length?{scroller,anchors}:null;
   }
   restoreShoppingPosition(container, position) {
     if(!position||!container) return;
     const rows=[...container.querySelectorAll('[data-shopping-row]')];
     for(const anchor of position.anchors) {
-      const row=rows.find(item=>item.dataset.shoppingRow===anchor.id&&item.getClientRects().length);
+      const row=rows.find(item=>item.dataset.shoppingRow===anchor.id&&item.dataset.done===anchor.done&&item.getBoundingClientRect().height);
       if(!row) continue;
       const offset=row.getBoundingClientRect().top-anchor.top;
       if(Math.abs(offset)>=1) position.scroller.scrollBy({top:offset,behavior:'instant'});
@@ -2789,19 +2912,25 @@ class ShopMateAppCard extends HTMLElement {
     const renderRow=({item,product,packaged})=>{
       const name=esc(shoppingProductDisplayName(item.name,this.language,product,packaged)), uid=esc(item.uid || '');
       const toggle='<button class="sm-product-toggle" type="button" data-do="compact-check" data-key="'+uid+'" aria-label="'+(item.done?(store?copy.done:copy.uncheck):copy.check)+': '+name+'" aria-pressed="'+Boolean(item.done)+'"'+(!uid||(store&&item.done)?' disabled':'')+'><span class="sm-tick" aria-hidden="true">'+(item.done?icon('mdi:check'):'')+'</span></button>';
-      const photo=this.compactPhoto(product,packaged);
-      const preview=photo&&uid?'<button class="sm-preview-thumb" type="button" data-do="compact-preview" data-key="'+uid+'" aria-label="'+(this.language==='pl'?'Pokaż zdjęcie':'View product photo')+': '+name+'">'+photo+'</button>':'';
+      const retailer=this.retailerPack(item,store);
+      const photo=this.compactPhoto(product,packaged,retailer);
+      const art=this.cardOptions?.product_art ?? (this.cardPhotos?'photos':'none');
+      const style=this.compactCategory(item.name,product,packaged,item.category);
+      const gallery=art==='icons'||(art==='retailer'&&!retailer)?'<span class="sm-product-art" aria-hidden="true">'+icon(SHOPPING_CATEGORY_ICONS[style]||SHOPPING_CATEGORY_ICONS.other)+'</span>':'';
+      const photoLabel=this.language==='pl'?'Pokaż zdjęcie':'View product photo';
+      const fallback='<span class="sm-photo-fallback" aria-hidden="true">'+icon(SHOPPING_CATEGORY_ICONS[style]||SHOPPING_CATEGORY_ICONS.other)+'</span>';
+      const preview=(art==='photos'||art==='retailer')&&photo&&uid?'<button class="sm-product-art sm-preview-thumb" type="button" data-do="compact-preview" data-key="'+uid+'" aria-label="'+photoLabel+': '+name+'" aria-hidden="true" disabled>'+photo+fallback+'</button>':gallery;
       const savedPack=item.variant&&!['szt.','pcs'].includes(item.variant)?shoppingPackLabel(item.variant,this.language):'';
-      const variant=packaged?[packaged.brand,!savedPack&&packaged.quantity].filter(Boolean).join(' · '):'';
+      const packageSize=savedPack || (packaged?.quantity?shoppingPackLabel(packaged.quantity,this.language):'');
       const shop=normalize(item.shop || '').trim();
       const shopLabel=shop==='lidl'?'Lidl':shop==='tesco'?'Tesco':item.shop || '';
       const adjusting=this.compactQuantity?.store===store&&this.compactQuantity.key===item.uid;
-      const packLabel=savedPack?(item.done||!uid?'<small>'+esc(savedPack)+'</small>':'<button class="sm-product-pack" type="button" data-do="compact-edit" data-key="'+uid+'" aria-label="'+(this.language==='pl'?'Zmień rozmiar opakowania':'Change package size')+' · '+name+' · '+esc(savedPack)+'">'+icon('mdi:package-variant-closed')+esc(savedPack)+'</button>'):'';
+      const packLabel=!packageSize?'':!savedPack||item.done||!uid?'<span class="sm-product-pack">'+esc(packageSize)+'</span>':'<button class="sm-product-pack" type="button" data-do="compact-edit" data-key="'+uid+'" aria-label="'+(this.language==='pl'?'Zmień rozmiar opakowania':'Change package size')+' · '+name+' · '+esc(packageSize)+'">'+esc(packageSize)+'</button>';
       const shopBadge=!store&&shopLabel?'<span class="sm-product-store" title="'+(this.language==='pl'?'Sklep':'Store')+' · '+esc(shopLabel)+'">'+icon('mdi:store-outline')+esc(shopLabel)+'</span>':'';
       const editLabel=this.language==='pl'?'Edytuj produkt':'Edit item';
       const edit=store&&adjusting&&!item.done&&!savedPack?'<button class="sm-product-pack" type="button" data-do="compact-edit" data-key="'+uid+'">'+icon('mdi:pencil-outline')+editLabel+'</button>':'';
       const meta=packLabel||shopBadge||edit?'<span class="sm-product-meta">'+packLabel+shopBadge+edit+'</span>':'';
-      const label='<span class="sm-product-copy">'+name+(variant?'<small>'+esc(variant)+'</small>':'')+meta+'</span>';
+      const label='<span class="sm-product-copy">'+name+meta+'</span>';
       const amount=item.quantity || 1;
       const pl=this.language==='pl';
       const step=(action,glyph,label,disabled)=>'<button type="button" data-do="'+action+'" data-key="'+uid+'" aria-label="'+label+': '+name+'"'+(!uid||disabled?' disabled':'')+'>'+icon(glyph)+'</button>';
@@ -3150,7 +3279,7 @@ class ShopMateAppCard extends HTMLElement {
     }
     if(action==='compact-fold-pause') {
       this.foldPaused=!this.foldPaused;
-      const menu=this.main.querySelector('.sm-fold-menu');
+      const menu=this.root.querySelector('.sm-fold-menu');
       menu.open=false;
       menu.querySelector('summary').focus({preventScroll:true});
       this.paintFoldPreview();
