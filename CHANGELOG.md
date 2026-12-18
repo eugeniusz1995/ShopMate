@@ -1,3 +1,14 @@
+# 0.1.0-beta.8
+
+- Keep the shopping list in place when checking off items near the top of the screen.
+- Use smaller product thumbnails and display pack size separately from the item count.
+- Choose catalogue photos, online Lidl and Tesco photos, category icons, or no artwork in the card editor.
+- Match Coca-Cola cans, bottles, and multipacks to different retailer product pages and photos.
+- Show a category icon when a product photo is unavailable. Only a loaded photo opens the preview.
+- Show only the ShopMate icon above the full shopping list.
+- Highlight the full-list button in the collapsed preview header and show extra tabs only after expanding the card.
+- Gently lift the full-list button icon at intervals while the card is collapsed.
+
 # 0.1.0-beta.7
 
 - Keep the collapsed card at a stable height when swiping between product pages.
