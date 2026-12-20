@@ -384,8 +384,9 @@ const compactShoppingStyle = `<style>
 .app #sm-clear-main button[type=submit]{background:#9c263b;border-color:#9c263b;color:#fff}
 .app #sm-clear-main button[type=submit]:hover{background:#822033;border-color:#822033}
 .sm-compact .sm-main-clear{display:flex;justify-content:flex-end;margin-top:7px}
-.sm-compact .sm-main-clear button{min-height:34px;padding:4px 9px;color:var(--sm-down);border-color:color-mix(in srgb,var(--sm-down) 35%,var(--border));font-size:.8rem}
-.sm-compact .sm-main-clear button:hover{color:var(--sm-down);background:var(--sm-down-bg);border-color:var(--sm-down)}
+.sm-compact .sm-main-clear button{min-height:34px;padding:4px 9px;font-size:.8rem}
+.sm-compact :is(.sm-main-clear button,.sm-product-buttons button[data-do=compact-remove]){color:var(--sm-down);border-color:color-mix(in srgb,var(--sm-down) 35%,var(--border))}
+.sm-compact :is(.sm-main-clear button,.sm-product-buttons button[data-do=compact-remove]):enabled:hover{color:var(--sm-down);background:var(--sm-down-bg);border-color:var(--sm-down)}
 .sm-compact .sm-suggestions{display:grid;gap:2px;padding:4px;margin-top:4px;background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow)}
 .sm-compact .sm-suggestions[hidden]{display:none}
 .sm-compact .sm-suggestions button{display:flex;justify-content:space-between;align-items:center;text-align:start;gap:8px;min-height:36px;padding:4px 8px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
@@ -585,6 +586,18 @@ const compactShoppingStyle = `<style>
 .app.sm-redesign[data-shopping-folded=true]>header nav,.app.sm-redesign[data-shopping-folded=true]>nav,.app.sm-redesign[data-shopping-folded=true]>header .actions,.app.sm-redesign[data-shopping-folded=true]>main .busy{display:none}
 .app.sm-redesign[data-shopping-folded=true]>main{min-height:0;padding:7px 10px 9px}
 .app.sm-redesign[data-shopping-folded=true]>main>.view{animation:none}
+.app.sm-redesign[data-mini-preview]{border-radius:var(--ha-card-border-radius,12px);background:var(--ha-card-background,var(--card-background-color,#fff));color:var(--primary-text-color);border:var(--ha-card-border-width,1px) solid var(--ha-card-border-color,var(--divider-color))}
+.app.sm-redesign[data-mini-preview]>main,.app.sm-redesign[data-mini-preview]>header>:not(.sm-mini-open){display:none}
+.app.sm-redesign[data-mini-preview]>header{display:block;padding:0;background:none;border:0}
+.sm-mini-open{box-sizing:border-box;display:grid;grid-template-columns:30px minmax(0,1fr) 16px;align-items:center;gap:9px;width:100%;min-height:46px;padding:6px 10px;border:0;background:none;color:inherit;text-align:start;font:inherit;cursor:pointer}
+.sm-mini-open[hidden]{display:none}
+.sm-mini-open:focus-visible{outline:2px solid var(--primary-color);outline-offset:-3px;border-radius:inherit}
+.sm-mini-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;--mdc-icon-size:18px;color:var(--secondary-text-color);background:color-mix(in srgb,currentColor 13%,transparent)}
+.sm-mini-open[data-has-products] .sm-mini-icon{color:var(--sm-mini-icon-color)}
+.sm-mini-copy{display:flex;align-items:baseline;gap:4px 8px;min-width:0}
+.sm-mini-copy strong{flex:none;font-size:.91rem}
+.sm-mini-summary{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem;color:var(--secondary-text-color)}
+.sm-mini-open>ha-icon{--mdc-icon-size:16px;color:var(--secondary-text-color)}
 @media(max-width:640px){.app[data-page=shopping]>main>.view{animation:none}}
 .app.sm-redesign[data-fold-style] .sm-fold-preview[hidden],.app.sm-redesign[data-fold-style] .sm-full-shopping[hidden],.app.sm-redesign[data-fold-style] .sm-fold-header [hidden],.sm-fold-preview [hidden]{display:none}
 .sm-fold-header{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-inline-start:auto;min-inline-size:0;max-inline-size:100%}
@@ -1194,7 +1207,21 @@ function matchMainListClearSnapshot(confirmed,items) {
 const SM_TAB_LABELS={shopping:['Zakupy','Shopping'],wallet:['Karty','Cards'],inventory:['Spiżarnia','Pantry'],products:['Katalog','Catalogue'],recipes:['Przepisy','Recipes'],smart:['Historia','History'],stores:['Sklepy','Stores'],home:['Start','Home']};
 const SM_OPTIONAL_TABS=Object.keys(SM_TAB_LABELS).filter(page=>page!=='shopping');
 const SM_DEFAULT_TABS=['wallet','inventory'];
-const SM_FOLD_STYLES={standard:['Pełna karta','Full card'],rows:['Lista z podświetleniem','Highlighted list'],tiles:['Kafelki produktów','Product tiles']};
+const SM_FOLD_STYLES={standard:['Pełna karta','Full card'],rows:['Lista z podświetleniem','Highlighted list'],tiles:['Kafelki produktów','Product tiles'],mini:['Minimalny podgląd','Minimal preview']};
+const SM_MINI_ICONS={basket:['Koszyk','Basket','mdi:basket-outline'],cart:['Wózek','Cart','mdi:cart-outline'],bag:['Torba','Bag','mdi:shopping-outline']};
+const SM_MINI_COLORS={
+  blue:['Niebieski','Blue','light-dark(#1976d2,#64b5f6)'],
+  green:['Zielony','Green','light-dark(#2e7d32,#81c784)'],
+  orange:['Pomarańczowy','Orange','light-dark(#a84600,#ffb466)'],
+  purple:['Fioletowy','Purple','light-dark(#7b1fa2,#ce93d8)'],
+};
+const SM_MINI_MOTIONS={none:['Brak','Off'],pulse:['Puls','Pulse'],bounce:['Podskok','Bounce'],sway:['Kołysanie','Sway']};
+const SM_MINI_FRAMES={
+  pulse:[{transform:'none'},{transform:'scale(1.16)'},{transform:'none'}],
+  bounce:[{transform:'none'},{transform:'translateY(-4px)'},{transform:'none'}],
+  sway:[{transform:'none'},{transform:'rotate(-12deg)'},{transform:'rotate(12deg)'},{transform:'none'}],
+};
+const SM_MINI_IDLE_DELAY=20000;
 const SM_FOLD_COLORS={category:['Kolory kategorii','Category colours'],green:['Zielony','Green'],blue:['Niebieski','Blue'],purple:['Fioletowy','Purple'],neutral:['Neutralny','Neutral']};
 const SM_FOLD_MOTIONS={smooth:['Płynna','Smooth'],spring:['Sprężysta','Spring'],none:['Wyłączona','Off']};
 const SM_EFFECTS={fade:['Płynne pojawianie','Fade'],slide:['Przesunięcie','Slide'],pulse:['Puls','Pulse'],none:['Wyłączone','Off']};
@@ -1209,7 +1236,7 @@ const foldMotionTiming=(style,index=0)=>({
   duration:style==='spring'?300:215,delay:index*32,easing:style==='spring'?'cubic-bezier(.21,.81,.25,1.2)':'ease-out',fill:'backwards'
 });
 const SM_FOLD_INTERVALS=['4','6','10','15','20'];
-const SM_FOLD_DEFAULTS={fold_style:'standard',fold_color:'category',fold_motion:'smooth',fold_products:'2',fold_interval:'6'};
+const SM_FOLD_DEFAULTS={fold_style:'standard',fold_color:'category',fold_motion:'smooth',fold_products:'2',fold_interval:'6',mini_icon:'basket',mini_color:'blue',mini_motion:'pulse',mini_idle:false};
 const SM_CARD_SIZES={small:{estimate:4,labels:['Mała','Small']},standard:{estimate:6,labels:['Standardowa','Standard']},large:{estimate:8,labels:['Duża','Large']}};
 const SM_DISPLAY_OPTIONS={show_progress:['Pasek postępu','Progress bar'],show_quantity:['Przyciski ilości','Quantity controls'],show_remove:['Przycisk usuwania','Remove button'],show_photos:['Zdjęcia produktów','Product photos'],show_stores:['Wybór listy zakupów','Shopping list picker'],show_item_store:['Wybór sklepu przy dodawaniu produktu','Store picker when adding an item']};
 const showShoppingItemStore=config=>(config?.show_item_store ?? config?.show_stores)!==false;
@@ -1228,6 +1255,7 @@ const SM_LAYOUT_DESCRIPTIONS={
   standard:['Pełna lista od razu na pulpicie.','The full list is visible on the dashboard.'],
   rows:['Krótki podgląd z produktami jeden pod drugim.','A compact preview with products stacked in rows.'],
   tiles:['Krótki podgląd z produktami obok siebie.','A compact preview with products side by side.'],
+  mini:['Jeden wiersz z ikoną i skrótem listy.','One row with an icon and a shopping summary.'],
 };
 const SM_EDITOR_SECTIONS={
   layout:['Układ i rozmiar karty','Card layout and size'],
@@ -1264,6 +1292,10 @@ const SM_EDITOR_STYLE=`<style>
   .example[data-layout=tiles] .example-item{display:grid;grid-template-columns:auto 1fr;min-height:37px}
   .example[data-layout=tiles] .example-item span{grid-column:1/-1;grid-row:2}
   .example-note{font-size:.72rem;color:var(--secondary-text-color,#57665e)}
+  .example[data-layout=mini]{min-block-size:0}
+  .example[data-layout=mini] .example-head{justify-content:flex-start}
+  .example[data-layout=mini] .example-head>ha-icon:first-child{color:var(--sm-mini-icon-color)}
+  .example[data-layout=mini] .example-head>ha-icon:last-child{margin-inline-start:auto}
   .motion-picker{margin:0}.motion-stage{display:grid;align-items:center;overflow:hidden;min-block-size:82px;padding:8px;border-radius:8px;border:1px solid var(--divider-color,#dce5dc);background:var(--secondary-background-color,#f6f7f2)}
   .motion-stage .example{min-block-size:0}.motion-actions{display:flex;gap:6px;flex-wrap:wrap}
   .effect-sample{display:flex;align-items:center;gap:7px;margin:0;padding:8px;border-inline-start:3px solid var(--primary-color,#176444);background:var(--card-background-color,#fff);border-radius:6px}
@@ -1353,8 +1385,11 @@ class ShopMateCardEditor extends HTMLElement {
     } else if(target.type==='checkbox') config[name]=target.checked;
     else if(target.value.trim()) config[name]=target.value.trim();
     else delete config[name];
-    const refresh=['language','fold_style','fold_rotate','tabs','fold_products','fold_color','fold_quantity','fold_motion','effect','show_progress','show_quantity','show_item_store'].includes(name);
+    const refresh=['language','fold_style','fold_rotate','tabs','fold_products','fold_color','fold_quantity','fold_motion','mini_icon','mini_color','mini_motion','effect','show_progress','show_quantity','show_item_store'].includes(name);
     this.updateConfig(config,refresh);
+    if(name==='mini_motion'&&Object.hasOwn(SM_MINI_FRAMES,config.mini_motion)&&!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.shadowRoot.querySelector('.example[data-layout=mini] .example-head>ha-icon')?.animate(SM_MINI_FRAMES[config.mini_motion],{duration:550,easing:'ease-in-out'});
+    }
   }
   updateConfig(config,refresh) {
     this.config=config;
@@ -1421,6 +1456,11 @@ class ShopMateCardEditor extends HTMLElement {
     }
   }
   previewCard(layout,text) {
+    if(layout==='mini') {
+      const glyph=Object.hasOwn(SM_MINI_ICONS,this.config.mini_icon)?SM_MINI_ICONS[this.config.mini_icon][2]:SM_MINI_ICONS.basket[2];
+      const colour=Object.hasOwn(SM_MINI_COLORS,this.config.mini_color)?SM_MINI_COLORS[this.config.mini_color][2]:SM_MINI_COLORS.blue[2];
+      return '<div aria-hidden="true" class="example" data-layout="mini" style="--sm-mini-icon-color:'+colour+'"><div class="example-head">'+icon(glyph)+text('Zakupy · Mleko','Shopping · Milk')+icon('mdi:chevron-right')+'</div></div>';
+    }
     const folded=layout!=='standard';
     const products=[['mdi:cup-outline',text('Mleko','Milk')],['mdi:carrot',text('Marchew','Carrots')]];
     const items=products.slice(0,folded?Number(this.config.fold_products || 2):2).map(([glyph,name])=>
@@ -1473,12 +1513,18 @@ class ShopMateCardEditor extends HTMLElement {
       (config.fold_rotate===true?select('fold_interval',text('Zmieniaj co','Rotate every'),SM_FOLD_INTERVALS.map(value=>[value,value+' s'])):'')+
       this.motionPicker('fold_motion',text('Animacja zwijanego podglądu','Collapsible preview animation'),Object.entries(SM_FOLD_MOTIONS).map(([value,labels])=>[value,text(...labels)]),text):'';
     const profile=text('Z profilu','Use profile');
+    const miniSettings=config.fold_style==='mini'?
+      pick('mini_icon',text('Ikona koszyka','Basket icon'),SM_MINI_ICONS)+
+      pick('mini_color',text('Kolor ikony z produktami','Icon colour when list has items'),SM_MINI_COLORS)+
+      pick('mini_motion',text('Animacja ikony','Icon animation'),SM_MINI_MOTIONS)+
+      (config.mini_motion!=='none'?check('mini_idle',text('Animuj też co 20 s, nawet przy pustej liście','Also animate every 20 s, even when the list is empty'),false):'')+
+      check('fold_start_open',text('Otwieraj pełną listę na start','Start with full list open'),false):'';
     const active=this.shadowRoot.activeElement;
     this.shadowRoot.innerHTML=SM_EDITOR_STYLE+
       '<div class="form" lang="'+(pl?'pl':'en')+'"><label class="field">'+text('Tytuł karty','Card title')+'<input type="text" name="title" value="'+esc(config.title||'')+'" placeholder="ShopMate"></label>'+
       '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.layout)+'</legend>'+this.sectionVideoButton('layout',text)+'<div class="layout-options">'+layouts+'</div><div class="grid section-options">'+
       select('card_size',text('Rozmiar karty','Card size'),Object.entries(SM_CARD_SIZES).map(([value,{labels}])=>[value,text(...labels)]),'standard')+
-      foldSettings+'</div></fieldset>'+
+      foldSettings+miniSettings+'</div></fieldset>'+
       '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.shopping)+'</legend>'+this.sectionVideoButton('shopping',text)+'<p>'+text('Wybierz przyciski i informacje widoczne przy zakupach.','Choose the controls and information shown while shopping.')+'</p><div class="grid">'+toggles+'</div>'+
       select('product_art',text('Ilustracje produktów','Product artwork'),[['photos',text('Zdjęcia produktów','Product photos')],['retailer',text('Zdjęcia z Lidl i Tesco (online)','Lidl and Tesco photos (online)')],['icons',text('Ikony kategorii','Category icons')],['none',text('Bez ilustracji','No artwork')]],config.show_photos===false?'none':'photos')+
       (showShoppingItemStore(config)?this.itemStoresEditor(text):'')+'</fieldset>'+
@@ -1575,7 +1621,7 @@ class ShopMateAppCard extends HTMLElement {
     const value=this.cardOptions?.fold_motion;
     return ['smooth','spring','none'].includes(value)?value:'smooth';
   }
-  getCardSize() { return this.foldShowsPreview?2:SM_CARD_SIZES[this.cardSizePreset].estimate; }
+  getCardSize() { return this.foldShowsPreview?(this.foldStyle==='mini'?1:2):SM_CARD_SIZES[this.cardSizePreset].estimate; }
   get cardTabs() {
     const tabs=Array.isArray(this.cardOptions?.tabs)?this.cardOptions.tabs:SM_DEFAULT_TABS;
     return ['shopping',...SM_OPTIONAL_TABS.filter(tab=>tabs.includes(tab))];
@@ -1595,6 +1641,10 @@ class ShopMateAppCard extends HTMLElement {
     if(previousStyle!==this.foldStyle||previousStart!==(config.fold_start_open===true)) {
       this.foldOpen=config.fold_start_open===true;
       this.foldPage=0;
+    }
+    if(previousStyle!==this.foldStyle) {
+      this.miniListState=null;
+      this.miniArrivalPending=false;
     }
     this.title=config.title || 'ShopMate';
     this.cardShowRemove=typeof config.show_remove==='boolean'?config.show_remove:undefined;
@@ -1684,6 +1734,11 @@ class ShopMateAppCard extends HTMLElement {
     clearTimeout(this.foldTimer);
     this.foldTimer=null;
     this.foldResize?.cancel();
+    clearTimeout(this.miniTimer);
+    this.miniTimer=null;
+    this.miniAnimation?.cancel();
+    this.miniListState=null;
+    this.miniArrivalPending=false;
     clearInterval(this.storeTimer);
     clearTimeout(this.compactProgressTimer);
     document.removeEventListener('visibilitychange',this.cameraVisibility);
@@ -2649,6 +2704,14 @@ class ShopMateAppCard extends HTMLElement {
   }
   foldHeaderControls() {
     const copy=this.foldCopy;
+    if(this.foldStyle==='mini') {
+      const options=this.cardOptions;
+      const glyph=Object.hasOwn(SM_MINI_ICONS,options.mini_icon)?SM_MINI_ICONS[options.mini_icon][2]:SM_MINI_ICONS.basket[2];
+      const colour=Object.hasOwn(SM_MINI_COLORS,options.mini_color)?SM_MINI_COLORS[options.mini_color][2]:SM_MINI_COLORS.blue[2];
+      return '<button type="button" class="sm-mini-open" data-do="compact-fold-open" aria-controls="sm-full-shopping" aria-expanded="false" style="--sm-mini-icon-color:'+colour+'" hidden>'+
+        '<span class="sm-mini-icon">'+icon(glyph)+'</span><span class="sm-mini-copy"><strong>'+this.compactCopy.title+'</strong><span class="sm-mini-summary"></span></span>'+icon('mdi:chevron-right')+'</button>'+
+        '<div class="sm-fold-header"><button class="btn sm-fold-collapse" data-do="compact-fold-close" type="button" aria-controls="sm-full-shopping" aria-expanded="true">'+icon('mdi:chevron-up')+copy.close+'</button></div>';
+    }
     const menu='<details class="sm-fold-menu" hidden><summary aria-label="'+copy.options+'">'+icon('mdi:dots-horizontal')+'</summary><button class="btn sm-fold-pause" data-do="compact-fold-pause" type="button"></button></details>';
     const tools='<div class="sm-fold-tools" hidden>'+menu+'<button class="btn sm-fold-open" type="button" data-do="compact-fold-open" aria-controls="sm-full-shopping" aria-expanded="false">'+icon('mdi:clipboard-list-outline')+copy.open+'</button></div>';
     return '<div class="sm-fold-header">'+tools+'<button class="btn sm-fold-collapse" data-do="compact-fold-close" type="button" aria-controls="sm-full-shopping" aria-expanded="true">'+icon('mdi:chevron-up')+copy.close+'</button></div>';
@@ -2664,21 +2727,89 @@ class ShopMateAppCard extends HTMLElement {
   syncFoldView() {
     const folded=this.foldShowsPreview;
     this.root.dataset.shoppingFolded=String(folded);
-    this.root.toggleAttribute('data-fold-idle-motion',folded&&this.foldAnimationStyle!=='none');
+    const mini=folded&&this.foldStyle==='mini';
+    this.root.toggleAttribute('data-mini-preview',mini);
+    this.root.toggleAttribute('data-fold-idle-motion',folded&&!mini&&this.foldAnimationStyle!=='none');
     this.navigation.hidden=folded||this.cardTabs.length===1;
     const preview=this.main.querySelector('.sm-fold-preview');
     const full=this.main.querySelector('.sm-full-shopping');
     const collapse=this.root.querySelector('.sm-fold-collapse');
     const tools=this.root.querySelector('.sm-fold-tools');
+    const miniButton=this.root.querySelector('.sm-mini-open');
     if(preview) preview.hidden=!folded;
     if(full) full.hidden=folded;
     if(collapse) collapse.hidden=folded;
     if(tools) tools.hidden=!folded;
+    if(miniButton) miniButton.hidden=!mini;
+    if(!mini) this.miniAnimation?.cancel();
+    this.scheduleMiniAnimation();
     if(!folded) {
       this.foldSwipe=null;
       clearTimeout(this.foldTimer);
       this.foldTimer=null;
     }
+  }
+  get miniMotionFrames() {
+    const choice=this.cardOptions?.mini_motion ?? SM_FOLD_DEFAULTS.mini_motion;
+    return Object.hasOwn(SM_MINI_FRAMES,choice)?SM_MINI_FRAMES[choice]:null;
+  }
+  paintMiniPreview(store, entries, ready) {
+    const button=this.root.querySelector('.sm-mini-open');
+    if(!button) return;
+    const pl=this.language==='pl';
+    const count=entries.length;
+    const summary=button.querySelector('.sm-mini-summary');
+    const first=entries[0];
+    let label=pl?'0 produktów':'0 items';
+    if(!ready&&!count) label=this.listFailed&&!store?this.t(48):this.compactCopy.load;
+    if(first) {
+      const {item,product,packaged}=first;
+      label=shoppingProductDisplayName(item.name,this.language,product,packaged);
+      if(item.quantity>1) label+=' ×'+item.quantity;
+      if(count>1) label+=' · +'+(count-1);
+    }
+    if(summary.textContent!==label) summary.textContent=label;
+    button.setAttribute('aria-label',this.foldCopy.open+' · '+label);
+    button.toggleAttribute('data-has-products',count>0);
+    const user=this._hass?.user?.id;
+    const previous=this.miniListState;
+    const sameList=previous?.store===store&&previous?.user===user;
+    if(!sameList||!count) this.miniArrivalPending=false;
+    if(ready) {
+      this.miniListState={store,user,count};
+      if(sameList&&previous.count===0&&count>0) this.miniArrivalPending=true;
+    }
+    this.playMiniArrival();
+  }
+  playMiniArrival() {
+    if(!this.miniArrivalPending||!this.foldShowsPreview||this.foldStyle!=='mini') return;
+    this.miniArrivalPending=false;
+    this.playMiniAnimation();
+  }
+  playMiniAnimation(requireOnScreen=false) {
+    const frames=this.miniMotionFrames;
+    if(!this.isConnected||!frames||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const icon=this.root.querySelector('.sm-mini-open:not([hidden]) .sm-mini-icon');
+    if(!icon) return;
+    if(requireOnScreen) {
+      const {top,bottom,left,right}=icon.getBoundingClientRect();
+      if(bottom<=0||top>=window.innerHeight||right<=0||left>=window.innerWidth) return;
+    }
+    this.miniAnimation?.cancel();
+    this.miniAnimation=icon.animate(frames,{duration:550,easing:'ease-in-out'});
+  }
+  scheduleMiniAnimation() {
+    if(!this.isConnected||this.foldStyle!=='mini'||!this.foldShowsPreview||this.cardOptions?.mini_idle!==true||!this.miniMotionFrames||matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      clearTimeout(this.miniTimer);
+      this.miniTimer=null;
+      return;
+    }
+    if(this.miniTimer!=null) return;
+    this.miniTimer=setTimeout(()=>{
+      this.miniTimer=null;
+      this.playMiniAnimation(true);
+      this.scheduleMiniAnimation();
+    },SM_MINI_IDLE_DELAY);
   }
   get foldPageCount() { return Math.ceil(this.foldItems.length/this.foldProductLimit); }
   paintFoldPreview(restoreFocus=true) {
@@ -2760,7 +2891,7 @@ class ShopMateAppCard extends HTMLElement {
     this.scheduleFoldRotation();
   }
   scheduleFoldRotation() {
-    const enabled=this.isConnected&&this.foldShowsPreview&&this.cardOptions?.fold_rotate===true&&!this.foldPaused&&this.foldPageCount>1;
+    const enabled=this.isConnected&&this.foldShowsPreview&&this.foldStyle!=='mini'&&this.cardOptions?.fold_rotate===true&&!this.foldPaused&&this.foldPageCount>1;
     if(!enabled) {
       clearTimeout(this.foldTimer);
       this.foldTimer=null;
@@ -2796,13 +2927,17 @@ class ShopMateAppCard extends HTMLElement {
   }
   setFoldOpen(open) {
     if(this.foldStyle==='standard'||this.page!=='shopping'||open===Boolean(this.foldOpen)) return;
-    const animateHeight=this.foldAllowsMotion&&!matchMedia('(max-width:640px), (pointer:coarse)').matches;
+    const animateFold=this.foldStyle!=='mini'&&this.foldAllowsMotion;
+    const animateHeight=animateFold&&!matchMedia('(max-width:640px), (pointer:coarse)').matches;
     const before=animateHeight?this.root.getBoundingClientRect().height:0;
     this.foldResize?.cancel();
     this.foldOpen=open;
     this.syncFoldView();
-    if(!open) this.paintFoldPreview();
-    if(this.foldAllowsMotion) {
+    if(!open) {
+      this.paintFoldPreview();
+      this.playMiniArrival();
+    }
+    if(animateFold) {
       if(animateHeight) {
         const after=this.root.getBoundingClientRect().height;
         this.foldResize=this.root.animate([{height:before+'px',overflow:'clip'},{height:after+'px',overflow:'clip'}],{
@@ -2812,7 +2947,7 @@ class ShopMateAppCard extends HTMLElement {
       const items=open?[this.main.querySelector('.sm-list-box')].filter(Boolean):[...this.main.querySelectorAll('.sm-fold-item')];
       this.animateFoldItems(items);
     }
-    this.root.querySelector(open?'.sm-fold-collapse':'.sm-fold-open')?.focus({preventScroll:true});
+    this.root.querySelector(open?'.sm-fold-collapse':'.sm-fold-open,.sm-mini-open')?.focus({preventScroll:true});
     this.scheduleFoldRotation();
   }
   compactShopping() {
@@ -2986,7 +3121,10 @@ class ShopMateAppCard extends HTMLElement {
       status.append(this.compactNotice);
     }
     if(this.lastStoreRemoval?.store===store && store) status.append(this.button(copy.undo,'compact-undo'));
-    if(this.foldStyle!=='standard') {
+    if(this.foldStyle==='mini') {
+      const entries=keys.flatMap(key=>groups.get(key)||[]);
+      this.paintMiniPreview(store,entries,Boolean(store||this.hasList&&!this.listFailed));
+    } else if(this.foldStyle!=='standard') {
       if(this.foldStore!==store) this.foldPage=0;
       this.foldStore=store;
       this.foldItems=keys.flatMap(key=>(groups.get(key)||[]).map(entry=>({...entry,category:key})));
@@ -3375,7 +3513,7 @@ class ShopMateAppCard extends HTMLElement {
         checked=saved&&checking;
       }
       this.paintCompactShopping();
-      if(checked&&wasFolded&&this.foldShowsPreview&&this.foldStore===store&&this.foldAllowsMotion) {
+      if(checked&&wasFolded&&this.foldStyle!=='mini'&&this.foldShowsPreview&&this.foldStore===store&&this.foldAllowsMotion) {
         this.foldBrandAnimation?.cancel();
         this.foldBrandAnimation=this.root.querySelector('.sm-brand-symbol').animate([
           {transform:'none'},
@@ -3999,7 +4137,8 @@ class ShopMateAppCard extends HTMLElement {
         break;
       case 'shopping': {
         const full=this.compactShopping();
-        view=this.foldStyle==='standard'?full:this.foldPreviewMarkup()+'<div id="sm-full-shopping" class="sm-full-shopping">'+full+'</div>';
+        const preview=['rows','tiles'].includes(this.foldStyle)?this.foldPreviewMarkup():'';
+        view=this.foldStyle==='standard'?full:preview+'<div id="sm-full-shopping" class="sm-full-shopping">'+full+'</div>';
         break;
       }
       case 'products':
