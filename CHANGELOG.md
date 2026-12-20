@@ -1,3 +1,8 @@
+# 0.1.0-beta.9
+
+- Add a one-line shopping preview that uses the dashboard card background, with a configurable icon, colour and animation. The icon can also animate periodically on an empty list.
+- Use red for the remove button on individual shopping items.
+
 # 0.1.0-beta.8
 
 - Keep the shopping list in place when checking off items near the top of the screen.
