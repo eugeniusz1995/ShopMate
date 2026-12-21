@@ -1,3 +1,7 @@
+# 0.1.0-beta.10
+
+- Replace the card editor videos with interactive guides for layout, the shopping list, tabs, and appearance.
+
 # 0.1.0-beta.9
 
 - Add a one-line shopping preview that uses the dashboard card background, with a configurable icon, colour and animation. The icon can also animate periodically on an empty list.
