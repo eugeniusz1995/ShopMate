@@ -1222,6 +1222,11 @@ const SM_MINI_FRAMES={
   sway:[{transform:'none'},{transform:'rotate(-12deg)'},{transform:'rotate(12deg)'},{transform:'none'}],
 };
 const SM_MINI_IDLE_DELAY=20000;
+function miniAppearance(options) {
+  const glyph=Object.hasOwn(SM_MINI_ICONS,options.mini_icon)?SM_MINI_ICONS[options.mini_icon]:SM_MINI_ICONS.basket;
+  const colour=Object.hasOwn(SM_MINI_COLORS,options.mini_color)?SM_MINI_COLORS[options.mini_color]:SM_MINI_COLORS.blue;
+  return { glyph:glyph[2], colour:colour[2] };
+}
 const SM_FOLD_COLORS={category:['Kolory kategorii','Category colours'],green:['Zielony','Green'],blue:['Niebieski','Blue'],purple:['Fioletowy','Purple'],neutral:['Neutralny','Neutral']};
 const SM_FOLD_MOTIONS={smooth:['Płynna','Smooth'],spring:['Sprężysta','Spring'],none:['Wyłączona','Off']};
 const SM_EFFECTS={fade:['Płynne pojawianie','Fade'],slide:['Przesunięcie','Slide'],pulse:['Puls','Pulse'],none:['Wyłączone','Off']};
@@ -1296,6 +1301,64 @@ const SM_EDITOR_STYLE=`<style>
   .example[data-layout=mini] .example-head{justify-content:flex-start}
   .example[data-layout=mini] .example-head>ha-icon:first-child{color:var(--sm-mini-icon-color)}
   .example[data-layout=mini] .example-head>ha-icon:last-child{margin-inline-start:auto}
+  .layout-guide{--guide-panel:#414863;--guide-stage:#2b334f;--guide-sample:#353f5d;--guide-stroke:#646d90;--guide-accent:#8ad5eb;--guide-muted:#d4d9ea;box-sizing:border-box;width:min(92vw,396px);max-height:90dvh;overflow:auto;padding:14px;border:1px solid var(--guide-stroke);border-radius:17px;color:#f6f7ff;background:var(--guide-panel);color-scheme:dark;box-shadow:0 12px 38px #0007}
+  .layout-guide::backdrop{background:#11172aab}
+  .layout-guide-launch{display:inline-flex;align-items:center;gap:6px;margin-block:8px}
+  .layout-guide-label{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:.72rem;font-weight:700;letter-spacing:.045em;text-transform:uppercase;color:var(--guide-accent)}
+  .layout-guide-label ha-icon,.layout-guide-launch ha-icon{--mdc-icon-size:17px}
+  .layout-guide-stage{position:relative;box-sizing:border-box;display:grid;place-content:center;grid-template-columns:minmax(0,250px);gap:6px;min-height:136px;margin-bottom:11px;padding:9px;border:1px solid var(--guide-stroke);border-radius:11px;background:var(--guide-stage)}
+  .layout-guide[data-practice] .layout-guide-stage{grid-template-columns:minmax(0,1fr)}
+  .layout-guide-touch{position:absolute;top:0;left:0;z-index:1;pointer-events:none;display:block;inline-size:22px;block-size:22px;border:2px solid var(--guide-accent);border-radius:50%;background:#85d8ef45;box-shadow:0 0 0 3px #a2e8ff30;opacity:0}
+  .layout-guide-stage [role=status]{text-align:center;font-size:.78rem;line-height:1.3;color:var(--guide-muted)}
+  .layout-guide h2{margin:0 0 6px;font-size:1.14rem;line-height:1.3}
+  .layout-guide p{margin:0;color:var(--guide-muted);font-size:.86rem;line-height:1.45}
+  .layout-guide-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
+  .layout-guide-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
+  .layout-guide button,.layout-guide select{color:inherit;background:var(--guide-sample);border-color:var(--guide-stroke)}
+  .layout-guide button:focus-visible,.layout-guide select:focus-visible,.layout-guide summary:focus-visible{outline-color:var(--guide-accent)}
+  .layout-guide-actions button,.layout-guide [data-guide-replay]{min-height:36px;padding-inline:11px;border-radius:999px;font-size:.82rem}
+  .layout-guide [data-guide-replay]{color:var(--guide-muted);background:transparent;border-color:transparent;padding-inline:3px}
+  .layout-guide [data-guide-try]{color:var(--guide-accent);background:#324e6b;border-color:transparent}
+  .layout-guide [data-guide-close]{background:var(--guide-accent);color:#18263e;border-color:transparent}
+  @media(pointer:coarse){.layout-guide-actions button,.layout-guide [data-guide-replay]{min-height:44px}}
+  .guide-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:4px 10px;margin-bottom:8px}
+  .guide-controls .switch{min-height:40px}
+  .guide-controls label[hidden]{display:none}
+  .layout-guide:not([data-practice]) .guide-controls{display:block;margin-bottom:6px}
+  .layout-guide input[type=checkbox],.layout-guide progress{accent-color:var(--guide-accent)}
+  .guide-sample{display:grid;gap:7px;min-inline-size:0;padding:9px;border:1px solid var(--guide-stroke);border-radius:10px;background:var(--guide-sample)}
+  .guide-product{display:flex;gap:7px;align-items:center;min-height:30px}
+  .layout-guide:not([data-practice]) .guide-product+.guide-product{display:none}
+  .guide-product .quantity{margin-inline-start:auto}
+  .guide-sample ha-icon{--mdc-icon-size:17px}
+  .guide-progress{width:100%;height:9px;accent-color:var(--primary-color,#176444)}
+  .guide-tabs{display:flex;flex-wrap:wrap;gap:5px}
+  .guide-tabs span{padding:4px 7px;border-radius:8px;background:var(--guide-stage);font-size:.78rem}
+  .guide-tabs span:first-child{color:var(--guide-accent);font-weight:700}
+  .guide-sample[data-theme=light]{color:#172820;background:#fff;color-scheme:light}
+  .guide-sample[data-theme=dark]{color:#e9f3ed;background:#1e2a24;color-scheme:dark}
+  .guide-sample[data-density=comfortable] .guide-product{min-height:47px}
+  .guide-sample [hidden],.guide-tabs [hidden]{display:none}
+  .layout-demo-card{--secondary-text-color:var(--guide-muted);min-inline-size:0;overflow:hidden;border:1px solid var(--guide-stroke);border-radius:12px;background:var(--guide-sample)}
+  .layout-demo-card summary{display:block;cursor:pointer;list-style:none;min-height:44px}
+  .layout-demo-card summary::-webkit-details-marker{display:none}
+  .layout-demo-card summary:focus-visible{outline:2px solid var(--primary-color);outline-offset:-3px}
+  .layout-demo-card .example{min-block-size:0;border:0;background:none}
+  .layout-demo-card .example-item{background:var(--guide-stage);color:inherit}
+  .layout-demo-card[open] .example-items,.layout-demo-card[open] .example-note{display:none}
+  .layout-demo-mini{box-sizing:border-box;display:grid;grid-template-columns:30px minmax(0,1fr) 16px;gap:9px;align-items:center;min-height:46px;padding:6px 10px}
+  .layout-demo-mini .basket{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--sm-mini-icon-color);background:color-mix(in srgb,currentColor 13%,transparent);--mdc-icon-size:18px}
+  .layout-demo-mini .copy{display:flex;gap:4px 8px;align-items:baseline;min-width:0}
+  .layout-demo-mini strong{flex:none;font-size:.91rem}
+  .layout-demo-mini small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--secondary-text-color);font-size:.82rem}
+  .layout-demo-arrow{--mdc-icon-size:16px;color:var(--secondary-text-color)}
+  .layout-demo-card[open] .layout-demo-arrow{transform:rotate(90deg)}
+  .layout-demo-card[open] summary{border-bottom:1px solid var(--guide-stroke)}
+  .layout-demo-products{display:grid;gap:0;padding:0 10px}
+  .layout-demo-products label{display:flex;align-items:center;gap:8px;min-height:44px}
+  .layout-demo-products label+label{border-top:1px solid var(--guide-stroke)}
+  .layout-demo-products input{accent-color:var(--primary-color,#176444)}
+  .layout-demo-products input:checked+span{text-decoration:line-through;color:var(--secondary-text-color)}
   .motion-picker{margin:0}.motion-stage{display:grid;align-items:center;overflow:hidden;min-block-size:82px;padding:8px;border-radius:8px;border:1px solid var(--divider-color,#dce5dc);background:var(--secondary-background-color,#f6f7f2)}
   .motion-stage .example{min-block-size:0}.motion-actions{display:flex;gap:6px;flex-wrap:wrap}
   .effect-sample{display:flex;align-items:center;gap:7px;margin:0;padding:8px;border-inline-start:3px solid var(--primary-color,#176444);background:var(--card-background-color,#fff);border-radius:6px}
@@ -1309,13 +1372,6 @@ const SM_EDITOR_STYLE=`<style>
   .store-options li button{border:0;min-height:36px;padding-inline:6px;flex:none}
   .store-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
   .store-options [role=status]:empty{display:none}
-  .section-video{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;min-height:40px}
-  .section-video ha-icon,.video-window ha-icon{--mdc-icon-size:19px;flex:none}
-  .video-window{box-sizing:border-box;width:min(94vw,460px);max-height:92dvh;overflow:auto;padding:12px;border:1px solid var(--divider-color,#dce5dc);border-radius:14px;background:var(--card-background-color,#fff);color:inherit}
-  .video-window::backdrop{background:#101b17b8}
-  .video-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-  .video-heading h2{margin:0;font-size:1.1rem}.video-heading button{display:grid;place-items:center;min-width:42px}
-  .video-window video{display:block;width:100%;max-height:74dvh;border-radius:8px;background:#101714;object-fit:contain}
 </style>`;
 
 class ShopMateCardEditor extends HTMLElement {
@@ -1331,6 +1387,12 @@ class ShopMateCardEditor extends HTMLElement {
     });
     this.shadowRoot.addEventListener('change',event=>{
       const target=event.target;
+      const guide=target.closest('.layout-guide');
+      if(guide) {
+        this.stopLayoutDemo();
+        this.updateSectionGuide(guide,target.dataset.guideOption);
+        return;
+      }
       if(!target.dataset.motionChoice) { this.changeOption(target); return; }
       const name=target.dataset.motionChoice;
       this.motionDrafts[name]=target.value;
@@ -1340,11 +1402,14 @@ class ShopMateCardEditor extends HTMLElement {
     });
     this.shadowRoot.addEventListener('click',event=>{
       const button=event.target.closest('button');
-      if(button?.dataset.sectionVideo) this.openSectionVideo(button);
-      if(button?.id==='close-section-video') this.shadowRoot.getElementById('section-video-dialog').close();
+      if(event.target.closest('.layout-guide-stage')) this.stopLayoutDemo();
       if(button?.dataset.layoutChoice) {
         if(button.dataset.layoutChoice!==(this.config.fold_style || 'standard')) this.changeOption(button);
       }
+      if(button?.dataset.guideOpen) this.openGuide(button.dataset.guideOpen);
+      if(button?.hasAttribute('data-guide-replay')) this.playGuide(button.closest('dialog'));
+      if(button?.hasAttribute('data-guide-try')) this.tryGuide(button.closest('dialog'));
+      if(button?.hasAttribute('data-guide-close')) button.closest('dialog').close();
       if(button?.dataset.playMotion) this.previewMotion(button.dataset.playMotion);
       if(button?.dataset.applyMotion) {
         const name=button.dataset.applyMotion;
@@ -1374,6 +1439,7 @@ class ShopMateCardEditor extends HTMLElement {
   }
   disconnectedCallback() {
     this.shadowRoot.querySelector('dialog[open]')?.close();
+    this.stopLayoutDemo();
   }
   changeOption(target) {
     const name=target.name;
@@ -1387,9 +1453,7 @@ class ShopMateCardEditor extends HTMLElement {
     else delete config[name];
     const refresh=['language','fold_style','fold_rotate','tabs','fold_products','fold_color','fold_quantity','fold_motion','mini_icon','mini_color','mini_motion','effect','show_progress','show_quantity','show_item_store'].includes(name);
     this.updateConfig(config,refresh);
-    if(name==='mini_motion'&&Object.hasOwn(SM_MINI_FRAMES,config.mini_motion)&&!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.shadowRoot.querySelector('.example[data-layout=mini] .example-head>ha-icon')?.animate(SM_MINI_FRAMES[config.mini_motion],{duration:550,easing:'ease-in-out'});
-    }
+    if(name==='mini_motion') this.playMiniDemoIcon();
   }
   updateConfig(config,refresh) {
     this.config=config;
@@ -1418,29 +1482,6 @@ class ShopMateCardEditor extends HTMLElement {
       '<p id="item-store-status" role="status"></p></form>'+
       (entries?'<ul>'+entries+'</ul>':'<p>'+text('Dodaj sklep, aby pokazać wybór przy produkcie.','Add a store to show the picker when adding an item.')+'</p>')+'</div>';
   }
-  sectionVideoButton(section,text) {
-    const title=text(...SM_EDITOR_SECTIONS[section]);
-    return '<button type="button" class="section-video" data-section-video="'+section+'" data-video-title="'+title+'" aria-label="'+text('Zobacz wideo','Watch video')+' · '+title+'">'+
-      icon('mdi:play-circle-outline')+text('Zobacz wideo','Watch video')+'</button>';
-  }
-  openSectionVideo(button) {
-    const {sectionVideo,videoTitle}=button.dataset;
-    if(!Object.hasOwn(SM_EDITOR_SECTIONS,sectionVideo)) return;
-    const dialog=this.shadowRoot.getElementById('section-video-dialog');
-    const video=dialog.querySelector('video');
-    const language=this.shadowRoot.querySelector('.form').lang;
-    dialog.querySelector('h2').textContent=videoTitle;
-    video.src=new URL('help/'+sectionVideo+'.'+language+'.webm',import.meta.url).href;
-    dialog.showModal();
-    dialog.addEventListener('close',()=>{
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      button.focus({preventScroll:true});
-    },{once:true});
-    video.loop=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(video.loop) void video.play().catch(()=>{});
-  }
   savedMotion(name) { return this.config[name]??SM_FOLD_DEFAULTS[name]??''; }
   previewMotion(name) {
     this.motionAnimations[name]?.forEach(animation=>animation.cancel());
@@ -1457,8 +1498,7 @@ class ShopMateCardEditor extends HTMLElement {
   }
   previewCard(layout,text) {
     if(layout==='mini') {
-      const glyph=Object.hasOwn(SM_MINI_ICONS,this.config.mini_icon)?SM_MINI_ICONS[this.config.mini_icon][2]:SM_MINI_ICONS.basket[2];
-      const colour=Object.hasOwn(SM_MINI_COLORS,this.config.mini_color)?SM_MINI_COLORS[this.config.mini_color][2]:SM_MINI_COLORS.blue[2];
+      const {glyph,colour}=miniAppearance(this.config);
       return '<div aria-hidden="true" class="example" data-layout="mini" style="--sm-mini-icon-color:'+colour+'"><div class="example-head">'+icon(glyph)+text('Zakupy · Mleko','Shopping · Milk')+icon('mdi:chevron-right')+'</div></div>';
     }
     const folded=layout!=='standard';
@@ -1469,6 +1509,185 @@ class ShopMateCardEditor extends HTMLElement {
     return '<div aria-hidden="true" class="example" data-layout="'+layout+'" data-colour="'+colour+'"><div class="example-head">'+text('Zakupy','Shopping')+(folded?icon('mdi:chevron-down'):'')+'</div>'+
       (!folded&&this.config.show_progress!==false?'<div class="example-track"></div>':'')+'<div class="example-items">'+items+'</div>'+
       (folded?'<span class="example-note">'+text('Zobacz całą listę','View full list')+'</span>':'')+'</div>';
+  }
+  layoutDemo(layout,text) {
+    const list='<div class="layout-demo-products"><label><input type="checkbox" data-demo-item="milk"><span>'+text('Mleko','Milk')+'</span></label>'+
+      '<label><input type="checkbox" data-demo-item="carrots"><span>'+text('Marchew','Carrots')+'</span></label></div>';
+    const {glyph,colour}=miniAppearance(this.config);
+    const layoutPreview=layout==='mini'?'<span class="layout-demo-mini" style="--sm-mini-icon-color:'+colour+'"><span class="basket">'+icon(glyph)+'</span><span class="copy"><strong>'+
+      text('Zakupy','Shopping')+'</strong><small>'+text('Mleko · +1','Milk · +1')+'</small></span><span class="layout-demo-arrow">'+icon('mdi:chevron-right')+'</span></span>':this.previewCard(layout,text);
+    const full=layout==='standard';
+    const sample=full?'<div class="layout-demo-card">'+list+'</div>':'<details class="layout-demo-card"><summary aria-label="'+
+      text('Przykładowa lista zakupów','Sample shopping list')+'">'+layoutPreview+'</summary>'+list+'</details>';
+    const heading=full?text('Odhacz produkt na liście','Check off an item'):text('Dotknij karty, aby rozwinąć listę','Tap the card to open the list');
+    const description=full?text('Spróbuj odhaczyć produkt na przykładowej liście.','Try checking off a product in the sample list.'):
+      text('Zobacz pełną listę zakupów. Dotknij nagłówka jeszcze raz, aby wrócić do podglądu.','See the full shopping list. Tap the header again to return to the preview.');
+    return this.guideMarkup('layout',text(...SM_FOLD_STYLES[layout]),'mdi:basket-outline',heading,description,sample,text);
+  }
+  guideMarkup(section,label,glyph,heading,description,sample,text) {
+    const launch=text('Pokaż, jak działa','Show how it works');
+    return '<button type="button" class="layout-guide-launch" data-guide-open="'+section+'" aria-label="'+launch+' · '+text(...SM_EDITOR_SECTIONS[section])+'">'+icon('mdi:play-circle-outline')+launch+'</button>'+
+      '<dialog id="'+section+'-guide" class="layout-guide" aria-labelledby="'+section+'-guide-title"><div class="layout-guide-label">'+icon(glyph)+label+'</div>'+
+      '<div class="layout-guide-stage"><div>'+sample+'</div><span role="status"></span><span class="layout-guide-touch" aria-hidden="true"></span></div>'+
+      '<h2 id="'+section+'-guide-title">'+heading+'</h2><p>'+description+'</p>'+
+      '<div class="layout-guide-footer"><button type="button" data-guide-replay>'+text('Powtórz pokaz','Replay demo')+'</button>'+
+      '<div class="layout-guide-actions"><button type="button" data-guide-try>'+text('Wypróbuj','Try it')+'</button>'+
+      '<button type="button" data-guide-close autofocus>'+text('Gotowe','Done')+'</button></div></div></dialog>';
+  }
+  sectionGuide(section,text) {
+    const check=(name,label,on=false)=>'<label class="switch"><input type="checkbox" data-guide-option="'+name+'"'+(on?' checked':'')+'> '+label+'</label>';
+    const select=(name,label,choices,initial)=>'<label class="field">'+label+'<select data-guide-option="'+name+'">'+choices.map(([value,caption])=>
+      '<option value="'+value+'"'+(value===initial?' selected':'')+'>'+caption+'</option>').join('')+'</select></label>';
+    const controls=content=>'<div class="guide-controls">'+content+'</div>';
+    const label=text(...SM_EDITOR_SECTIONS[section]);
+    if(section==='shopping') {
+      const options=Object.entries(SM_DISPLAY_OPTIONS).map(([key,labels])=>check(key,text(...labels),key==='show_quantity')).join('');
+      const list=text('Główna lista','Main list');
+      const sample=controls(options)+'<div class="guide-sample"><strong>'+text('Zakupy','Shopping')+'</strong>'+
+        '<label class="field" data-guide-show="show_stores">'+text('Lista zakupów','Shopping list')+'<select><option>'+list+'</option><option>'+text('Na weekend','Weekend')+'</option></select></label>'+
+        '<progress class="guide-progress" data-guide-show="show_progress" max="3" value="1" aria-label="'+text('Postęp zakupów','Shopping progress')+'"></progress>'+
+        '<div class="guide-product"><span data-guide-show="show_photos">'+icon('mdi:bottle-soda-outline')+'</span><span>'+text('Mleko','Milk')+'</span>'+
+        '<span class="quantity" data-guide-show="show_quantity">×2</span><span data-guide-show="show_remove" role="img" aria-label="'+text('Usuń produkt','Remove item')+'">'+
+        icon('mdi:trash-can-outline')+'</span></div>'+
+        '<label class="field" data-guide-show="show_item_store">'+text('Sklep dla produktu','Store for the item')+'<select><option>'+text('Wybierz sklep','Choose a store')+
+        '</option><option>Lidl</option><option>Tesco</option></select></label></div>';
+      return this.guideMarkup(section,label,'mdi:format-list-checks',text('Wybierz, co wyświetla lista','Choose what the list displays'),
+        text('Włącz pola nad przykładem, aby zobaczyć pasek postępu, ilości, zdjęcie, przycisk usuwania oraz wybór listy i sklepu. W edytorze możesz dopisać własne sklepy.',
+          'Toggle the options above the sample to see progress, quantities, a photo, the remove button, and the list and store pickers. The editor lets you add your own stores.'),sample,text);
+    }
+    if(section==='tabs') {
+      const options=SM_OPTIONAL_TABS.map(key=>check(key,text(...SM_TAB_LABELS[key]),key==='wallet'||key==='inventory')).join('');
+      const tabs=SM_OPTIONAL_TABS.map(key=>'<span data-guide-show="'+key+'">'+text(...SM_TAB_LABELS[key])+'</span>').join('');
+      const sample=controls(options)+'<div class="guide-sample"><div class="guide-tabs"><span>'+text('Zakupy','Shopping')+'</span>'+tabs+'</div></div>';
+      return this.guideMarkup(section,label,'mdi:tab',text('Dodaj zakładkę do karty','Add a tab to the card'),
+        text('Zaznacz zakładkę i zobacz, gdzie pojawi się obok zakupów. Zakupy są zawsze widoczne.',
+          'Select a tab to see where it appears next to Shopping. Shopping is always available.'),sample,text);
+    }
+    const options=select('language',text('Język','Language'),[['pl','Polski'],['en','English']],text('pl','en'))+
+      select('theme',text('Motyw','Theme'),[['auto',text('Systemowy','System')],['light',text('Jasny','Light')],['dark',text('Ciemny','Dark')]],'auto')+
+      select('density',text('Odstępy listy','List density'),[['compact',text('Zwarte','Compact')],['comfortable',text('Wygodne','Comfortable')]],'compact')+
+      select('effect',text('Animacja potwierdzeń','Confirmation animation'),Object.entries(SM_EFFECTS).map(([value,names])=>[value,text(...names)]),'pulse');
+    const sample=controls(options)+'<div class="guide-sample"><strong data-guide-label="title"></strong><div class="guide-product" data-guide-label="milk"></div>'+
+      '<div class="guide-product" data-guide-label="carrots"></div><span data-guide-label="confirmation"></span></div>';
+    return this.guideMarkup(section,label,'mdi:palette-outline',text('Sprawdź wygląd przed zapisem','Preview the appearance before saving'),
+      text('Zmień język, motyw, odstępy lub animację. W edytorze kliknij „Użyj tej animacji”, aby zapisać efekt w ustawieniach karty.',
+        'Change the language, theme, spacing, or animation. In the editor, choose “Use this animation” to keep the effect in the card settings.'),sample,text);
+  }
+  updateSectionGuide(dialog,changed) {
+    if(dialog.id==='layout-guide') return;
+    if(dialog.id!=='appearance-guide') {
+      for(const option of dialog.querySelectorAll('[data-guide-option]')) {
+        dialog.querySelector('[data-guide-show="'+option.dataset.guideOption+'"]').hidden=!option.checked;
+      }
+      return;
+    }
+    const value=name=>dialog.querySelector('[data-guide-option="'+name+'"]').value;
+    const sample=dialog.querySelector('.guide-sample');
+    sample.dataset.theme=value('theme');
+    sample.dataset.density=value('density');
+    sample.lang=value('language');
+    const copy=sample.lang==='pl'?{title:'Zakupy',milk:'Mleko',carrots:'Marchew',confirmation:'Dodano produkt do listy'}:
+      {title:'Shopping',milk:'Milk',carrots:'Carrots',confirmation:'Added an item to the list'};
+    for(const target of sample.querySelectorAll('[data-guide-label]')) target.textContent=copy[target.dataset.guideLabel];
+    const frames=SM_EFFECT_FRAMES[value('effect')];
+    if(changed==='effect'&&frames&&!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.layoutDemoAnimation=sample.querySelector('[data-guide-label="confirmation"]').animate(frames,{duration:540,easing:'ease-out'});
+    }
+  }
+  playMiniDemoIcon(inGuide=false) {
+    const motion=this.config.mini_motion??SM_FOLD_DEFAULTS.mini_motion;
+    const basket=this.shadowRoot.querySelector(inGuide?'.layout-demo-mini .basket':'#layout-mini .example-head>ha-icon');
+    if(!basket||!Object.hasOwn(SM_MINI_FRAMES,motion)||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    basket.getAnimations().forEach(animation=>animation.cancel());
+    basket.animate(SM_MINI_FRAMES[motion],{duration:550,easing:'ease-in-out'});
+  }
+  stopLayoutDemo() {
+    clearTimeout(this.layoutDemoTimer);
+    this.layoutDemoAnimation?.cancel();
+    this.shadowRoot.querySelector('.layout-demo-mini .basket')?.getAnimations().forEach(animation=>animation.cancel());
+  }
+  openGuide(section) {
+    const dialog=this.shadowRoot.getElementById(section+'-guide');
+    dialog.showModal();
+    dialog.addEventListener('close',()=>this.stopLayoutDemo(),{once:true});
+    this.playGuide(dialog);
+  }
+  playGuide(dialog) {
+    this.stopLayoutDemo();
+    const pl=this.shadowRoot.querySelector('.form').lang==='pl';
+    const status=dialog.querySelector('[role=status]');
+    const section=dialog.id.replace('-guide','');
+    const demoOption={shopping:'show_progress',tabs:'products',appearance:'theme'}[section];
+    const details=dialog.querySelector('details');
+    const product=dialog.querySelector('[data-demo-item]');
+    dialog.removeAttribute('data-practice');
+    for(const control of dialog.querySelectorAll('[data-guide-option]')) {
+      control.closest('label').hidden=control.dataset.guideOption!==demoOption;
+      if(control.type==='checkbox') control.checked=control.defaultChecked;
+      else control.selectedIndex=[...control.options].findIndex(option=>option.defaultSelected);
+    }
+    for(const checkbox of dialog.querySelectorAll('[data-demo-item]')) checkbox.checked=false;
+    if(details) details.open=false;
+    this.updateSectionGuide(dialog);
+    const instructions={
+      layout:details?
+        [['Dotknij nagłówka „Zakupy”.','Tap the Shopping header.'],['Otworzyła się pełna lista.','The full list is open.']]:
+        [['Dotknij pola obok mleka.','Tap the box next to Milk.'],['Produkt został odhaczony.','The item is checked off.']],
+      shopping:[['Włącz „Pasek postępu”.','Turn on Progress bar.'],['Pasek pojawił się na liście.','The progress bar is now on the list.']],
+      tabs:[['Zaznacz „Katalog”.','Select Catalogue.'],['Katalog pojawił się obok zakupów.','Catalogue is now next to Shopping.']],
+      appearance:[['Wybierz „Ciemny” w polu Motyw.','Choose Dark in the Theme field.'],['Przykładowa karta zmieniła motyw.','The sample card switched theme.']],
+    };
+    const [before,after]=instructions[section];
+    status.textContent=before[pl?0:1];
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dialog.querySelector('[data-guide-replay]').hidden=true;
+      return;
+    }
+    const option=demoOption&&dialog.querySelector('[data-guide-option="'+demoOption+'"]');
+    const target=option||details?.querySelector('summary')||product;
+    this.layoutDemoTimer=setTimeout(()=>{
+      this.pointAtGuideControl(dialog,target);
+      this.layoutDemoTimer=setTimeout(()=>{
+        if(details) details.open=true;
+        else if(product) product.checked=true;
+        else if(option.type==='checkbox') option.checked=true;
+        else option.value='dark';
+        if(section==='layout') this.playMiniDemoIcon(true);
+        this.updateSectionGuide(dialog);
+        status.textContent=after[pl?0:1];
+      },1300);
+    },1500);
+  }
+  pointAtGuideControl(dialog,target) {
+    const stage=dialog.querySelector('.layout-guide-stage').getBoundingClientRect();
+    const control=target.getBoundingClientRect();
+    const touch=dialog.querySelector('.layout-guide-touch');
+    const x=control.left-stage.left+Math.min(control.width/2,36)-13;
+    const y=control.top-stage.top+(control.height-22)/2;
+    const start=Math.min(stage.width-28,x+70);
+    this.layoutDemoAnimation=touch.animate([
+      {transform:'translate('+start+'px,'+(y+12)+'px)',opacity:0},
+      {transform:'translate('+start+'px,'+(y+12)+'px)',opacity:.85,offset:.16},
+      {transform:'translate('+x+'px,'+y+'px)',opacity:.9,offset:.63},
+      {transform:'translate('+x+'px,'+y+'px) scale(.72)',opacity:1,offset:.78},
+      {transform:'translate('+x+'px,'+y+'px) scale(1.3)',opacity:0},
+    ],{duration:1700,easing:'ease-in-out'});
+  }
+  tryGuide(dialog) {
+    this.stopLayoutDemo();
+    dialog.setAttribute('data-practice','');
+    for(const label of dialog.querySelectorAll('.guide-controls label')) label.hidden=false;
+    dialog.querySelector('[role=status]').textContent=this.shadowRoot.querySelector('.form').lang==='pl'?'Teraz spróbuj samodzielnie.':'Now try it yourself.';
+    const control=dialog.querySelector('[data-guide-option]');
+    if(control) {
+      control.focus({preventScroll:true});
+      return;
+    }
+    const details=dialog.querySelector('details');
+    if(details) details.open=true;
+    const product=dialog.querySelector('[data-demo-item]');
+    product.checked=false;
+    product.focus({preventScroll:true});
   }
   motionPicker(name,label,choices,text) {
     const value=this.motionDrafts[name]??this.savedMotion(name);
@@ -1499,6 +1718,7 @@ class ShopMateCardEditor extends HTMLElement {
     const pick=(name,label,choices)=>select(name,label,Object.entries(choices).map(([value,translation])=>[value,text(...translation)]));
     const check=(name,label,defaultOn)=>'<label class="switch"><input type="checkbox" name="'+name+'"'+((config[name]??defaultOn)?' checked':'')+'> '+label+'</label>';
     const folded=['rows','tiles'].includes(config.fold_style);
+    const layout=Object.hasOwn(SM_FOLD_STYLES,config.fold_style)?config.fold_style:'standard';
     const layouts=Object.entries(SM_FOLD_STYLES).map(([value,labels])=>
       '<button class="layout-option" id="layout-'+value+'" type="button" name="fold_style" value="'+value+'" data-layout-choice="'+value+'" aria-pressed="'+(value===(config.fold_style || 'standard'))+'">'+
       this.previewCard(value,text)+'<strong>'+text(...labels)+'</strong><small>'+text(...SM_LAYOUT_DESCRIPTIONS[value])+'</small></button>').join('');
@@ -1520,21 +1740,21 @@ class ShopMateCardEditor extends HTMLElement {
       (config.mini_motion!=='none'?check('mini_idle',text('Animuj też co 20 s, nawet przy pustej liście','Also animate every 20 s, even when the list is empty'),false):'')+
       check('fold_start_open',text('Otwieraj pełną listę na start','Start with full list open'),false):'';
     const active=this.shadowRoot.activeElement;
+    this.stopLayoutDemo();
     this.shadowRoot.innerHTML=SM_EDITOR_STYLE+
       '<div class="form" lang="'+(pl?'pl':'en')+'"><label class="field">'+text('Tytuł karty','Card title')+'<input type="text" name="title" value="'+esc(config.title||'')+'" placeholder="ShopMate"></label>'+
-      '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.layout)+'</legend>'+this.sectionVideoButton('layout',text)+'<div class="layout-options">'+layouts+'</div><div class="grid section-options">'+
+      '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.layout)+'</legend><div class="layout-options">'+layouts+'</div>'+this.layoutDemo(layout,text)+'<div class="grid section-options">'+
       select('card_size',text('Rozmiar karty','Card size'),Object.entries(SM_CARD_SIZES).map(([value,{labels}])=>[value,text(...labels)]),'standard')+
       foldSettings+miniSettings+'</div></fieldset>'+
-      '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.shopping)+'</legend>'+this.sectionVideoButton('shopping',text)+'<p>'+text('Wybierz przyciski i informacje widoczne przy zakupach.','Choose the controls and information shown while shopping.')+'</p><div class="grid">'+toggles+'</div>'+
+      '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.shopping)+'</legend>'+this.sectionGuide('shopping',text)+'<p>'+text('Wybierz przyciski i informacje widoczne przy zakupach.','Choose the controls and information shown while shopping.')+'</p><div class="grid">'+toggles+'</div>'+
       select('product_art',text('Ilustracje produktów','Product artwork'),[['photos',text('Zdjęcia produktów','Product photos')],['retailer',text('Zdjęcia z Lidl i Tesco (online)','Lidl and Tesco photos (online)')],['icons',text('Ikony kategorii','Category icons')],['none',text('Bez ilustracji','No artwork')]],config.show_photos===false?'none':'photos')+
       (showShoppingItemStore(config)?this.itemStoresEditor(text):'')+'</fieldset>'+
-      '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.tabs)+'</legend>'+this.sectionVideoButton('tabs',text)+'<p>'+text('Zakupy są zawsze dostępne. Wybierz dodatkowe zakładki na karcie.','Shopping is always available. Choose which other tabs appear on the card.')+'</p><div class="grid">'+tabFields+'</div></fieldset>'+
-      '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.appearance)+'</legend>'+this.sectionVideoButton('appearance',text)+'<div class="grid">'+
+      '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.tabs)+'</legend>'+this.sectionGuide('tabs',text)+'<p>'+text('Zakupy są zawsze dostępne. Wybierz dodatkowe zakładki na karcie.','Shopping is always available. Choose which other tabs appear on the card.')+'</p><div class="grid">'+tabFields+'</div></fieldset>'+
+      '<fieldset><legend>'+text(...SM_EDITOR_SECTIONS.appearance)+'</legend>'+this.sectionGuide('appearance',text)+'<div class="grid">'+
       select('language',text('Język','Language'),[['',profile],['auto',text('Z Home Assistant','Use Home Assistant language')],['pl','Polski'],['en','English']])+
       select('theme',text('Motyw','Theme'),[['',profile],['auto',text('Systemowy','System')],['light',text('Jasny','Light')],['dark',text('Ciemny','Dark')]])+
       select('density',text('Odstępy listy','List density'),[['',profile],['compact',text('Zwarte','Compact')],['comfortable',text('Wygodne','Comfortable')]])+
-      '</div><div class="section-options">'+this.motionPicker('effect',text('Animacja potwierdzeń','Confirmation animation'),[['',profile],...Object.entries(SM_EFFECTS).map(([value,labels])=>[value,text(...labels)])],text)+'</div></fieldset></div>'+
-      '<dialog id="section-video-dialog" class="video-window" aria-labelledby="section-video-title"><div class="video-heading"><h2 id="section-video-title"></h2><button type="button" id="close-section-video" aria-label="'+text('Zamknij wideo','Close video')+'" autofocus>'+icon('mdi:close')+'</button></div><video controls muted playsinline preload="none"></video></dialog>';
+      '</div><div class="section-options">'+this.motionPicker('effect',text('Animacja potwierdzeń','Confirmation animation'),[['',profile],...Object.entries(SM_EFFECTS).map(([value,labels])=>[value,text(...labels)])],text)+'</div></fieldset></div>';
     const matching=active?.id?this.shadowRoot.getElementById(active.id):[...this.shadowRoot.querySelectorAll('[name]')].find(element=>element.name===active?.name&&(active?.name!=='tabs'||element.value===active.value));
     matching?.focus({preventScroll:true});
   }
@@ -2705,9 +2925,7 @@ class ShopMateAppCard extends HTMLElement {
   foldHeaderControls() {
     const copy=this.foldCopy;
     if(this.foldStyle==='mini') {
-      const options=this.cardOptions;
-      const glyph=Object.hasOwn(SM_MINI_ICONS,options.mini_icon)?SM_MINI_ICONS[options.mini_icon][2]:SM_MINI_ICONS.basket[2];
-      const colour=Object.hasOwn(SM_MINI_COLORS,options.mini_color)?SM_MINI_COLORS[options.mini_color][2]:SM_MINI_COLORS.blue[2];
+      const {glyph,colour}=miniAppearance(this.cardOptions);
       return '<button type="button" class="sm-mini-open" data-do="compact-fold-open" aria-controls="sm-full-shopping" aria-expanded="false" style="--sm-mini-icon-color:'+colour+'" hidden>'+
         '<span class="sm-mini-icon">'+icon(glyph)+'</span><span class="sm-mini-copy"><strong>'+this.compactCopy.title+'</strong><span class="sm-mini-summary"></span></span>'+icon('mdi:chevron-right')+'</button>'+
         '<div class="sm-fold-header"><button class="btn sm-fold-collapse" data-do="compact-fold-close" type="button" aria-controls="sm-full-shopping" aria-expanded="true">'+icon('mdi:chevron-up')+copy.close+'</button></div>';
